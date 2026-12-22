@@ -1,0 +1,52 @@
+import { router } from 'expo-router';
+import { ChevronLeft } from 'lucide-react-native';
+import React from 'react';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, spacing, type } from '../theme/tokens';
+import { OfflineBanner, WaveBackground } from './ui';
+import { useStore } from '../store/AppStore';
+
+export function Screen({ title, subtitle, back, children, tabPad = true }: {
+  title?: string; subtitle?: string; back?: boolean;
+  children: React.ReactNode; tabPad?: boolean;
+}) {
+  const insets = useSafeAreaInsets();
+  const { refresh, loading } = useStore();
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <WaveBackground />
+      <ScrollView
+        contentContainerStyle={{
+          paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg,
+          paddingBottom: tabPad ? 120 : insets.bottom + spacing.xl,
+        }}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={refresh} tintColor={colors.violet} />}
+        showsVerticalScrollIndicator={false}>
+        {back || title ? (
+          <View style={styles.header}>
+            {back ? (
+              <Pressable onPress={() => router.back()} hitSlop={12} style={styles.backBtn}
+                accessibilityLabel="Go back">
+                <ChevronLeft size={22} color={colors.text} />
+              </Pressable>
+            ) : null}
+            <View style={{ flex: 1 }}>
+              {title ? <Text style={type.title}>{title}</Text> : null}
+              {subtitle ? <Text style={type.secondary}>{subtitle}</Text> : null}
+            </View>
+          </View>
+        ) : null}
+        <OfflineBanner />
+        {children}
+      </ScrollView>
+    </View>
+  );
+}
+const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
+  backBtn: {
+    width: 40, height: 40, borderRadius: 20, backgroundColor: colors.glass,
+    borderWidth: 1, borderColor: colors.glassBorder, alignItems: 'center', justifyContent: 'center',
+  },
+});

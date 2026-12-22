@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.expo/
+.env
+.env.*
+!.env.example
+*.apk
+*.aab
+*.keystore
+*.jks
+.DS_Store

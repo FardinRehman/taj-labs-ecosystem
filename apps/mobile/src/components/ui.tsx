@@ -1,0 +1,230 @@
+import { BlurView } from 'expo-blur';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import { Heart, Search } from 'lucide-react-native';
+import React from 'react';
+import {
+  ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View,
+  type StyleProp, type ViewStyle,
+} from 'react-native';
+import Svg, { Defs, LinearGradient as SvgGradient, Path, Rect, Stop } from 'react-native-svg';
+import { colors, gradient, radius, shadow, spacing, type } from '../theme/tokens';
+import type { Project } from '../types';
+import { useStore } from '../store/AppStore';
+
+/** Original FR-inspired geometric monogram: shared stem, F bars, R bowl + leg. */
+export function Logo({ size = 40 }: { size?: number }) {
+  return (
+    <LinearGradient colors={[...gradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      style={{ width: size, height: size, borderRadius: size * 0.28, alignItems: 'center', justifyContent: 'center', ...shadow }}>
+      <Svg width={size * 0.72} height={size * 0.72} viewBox="0 0 100 100">
+        <Path d="M32 14 V86 M32 14 H62 M32 46 H56 M62 14 a16 16 0 0 1 0 32 M52 46 L76 86"
+          stroke="#fff" strokeWidth={11} strokeLinecap="round" fill="none" />
+      </Svg>
+    </LinearGradient>
+  );
+}
+
+export function WaveBackground() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="none">
+        <Defs>
+          <SvgGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#F7F8FA" /><Stop offset="0.55" stopColor="#EEF0FF" />
+            <Stop offset="1" stopColor="#E3F0FF" />
+          </SvgGradient>
+        </Defs>
+        <Rect width="400" height="800" fill="url(#bg)" />
+        <Path d="M0 120 C120 60 260 190 400 110 L400 0 L0 0 Z" fill="#E9E7FF" opacity={0.75} />
+        <Path d="M0 640 C130 560 270 720 400 620 L400 800 L0 800 Z" fill="#DCEBFF" opacity={0.8} />
+        <Path d="M0 720 C140 650 280 790 400 700 L400 800 L0 800 Z" fill="#E9E7FF" opacity={0.65} />
+      </Svg>
+    </View>
+  );
+}
+
+export function GlassCard({ children, style, onPress }: {
+  children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void;
+}) {
+  const inner = (
+    <BlurView intensity={28} tint="light" style={[styles.glass, style]}>{children}</BlurView>
+  );
+  return onPress
+    ? <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>{inner}</Pressable>
+    : inner;
+}
+
+export function SearchField({ value, onChangeText, placeholder = 'Discover projects, tools and more…', onFocus }: {
+  value: string; onChangeText: (v: string) => void; placeholder?: string; onFocus?: () => void;
+}) {
+  return (
+    <BlurView intensity={30} tint="light" style={styles.search}>
+      <Search size={19} color={colors.textSecondary} />
+      <TextInput value={value} onChangeText={onChangeText} onFocus={onFocus}
+        placeholder={placeholder} placeholderTextColor={colors.textSecondary}
+        style={styles.searchInput} returnKeyType="search" accessibilityLabel="Search projects" />
+    </BlurView>
+  );
+}
+
+export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress?: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button"
+      style={[styles.chip, active && styles.chipActive]}>
+      <Text style={[styles.chipText, active && { color: '#fff' }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function SectionHeader({ title, actionLabel, onAction }: {
+  title: string; actionLabel?: string; onAction?: () => void;
+}) {
+  return (
+    <View style={styles.sectionHeader}>
+      <Text style={type.heading}>{title}</Text>
+      {actionLabel ? (
+        <Pressable onPress={onAction}><Text style={styles.action}>{actionLabel}</Text></Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function EmptyState({ title, message, actionLabel, onAction }: {
+  title: string; message: string; actionLabel?: string; onAction?: () => void;
+}) {
+  return (
+    <GlassCard style={styles.empty}>
+      <Logo size={52} />
+      <Text style={[type.heading, { textAlign: 'center' }]}>{title}</Text>
+      <Text style={[type.secondary, { textAlign: 'center' }]}>{message}</Text>
+      {actionLabel ? (
+        <Pressable onPress={onAction} style={styles.primaryBtn}>
+          <Text style={styles.primaryBtnText}>{actionLabel}</Text>
+        </Pressable>
+      ) : null}
+    </GlassCard>
+  );
+}
+
+export function SkeletonCard() {
+  return (
+    <GlassCard style={{ padding: spacing.md, gap: 10 }}>
+      <View style={[styles.skel, { width: '45%' }]} />
+      <View style={[styles.skel, { width: '90%' }]} />
+      <View style={[styles.skel, { width: '65%' }]} />
+    </GlassCard>
+  );
+}
+
+export function ProjectArtwork({ project, height = 120 }: { project: Project; height?: number }) {
+  if (project.thumbnailUrl || project.logoUrl) {
+    return <Image source={{ uri: project.thumbnailUrl || project.logoUrl }}
+      style={{ height, borderRadius: radius.md, backgroundColor: colors.surfaceSecondary }}
+      resizeMode="cover" accessibilityLabel={`${project.name} artwork`} />;
+  }
+  return (
+    <LinearGradient colors={['#E9E7FF', '#DCEBFF', '#F0F2F5']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      style={{ height, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' }}>
+      <Logo size={54} />
+    </LinearGradient>
+  );
+}
+
+export function ProjectCard({ project, wide }: { project: Project; wide?: boolean }) {
+  const { content, isFavorite, toggleFavorite } = useStore();
+  const category = content.categories.find((c) => c.id === project.categoryId)?.name;
+  return (
+    <GlassCard onPress={() => router.push(`/project/${project.id}`)}
+      style={{ padding: spacing.md, gap: 8, width: wide ? '100%' : 240 }}>
+      <ProjectArtwork project={project} height={wide ? 150 : 110} />
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
+        <View style={{ flex: 1 }}>
+          <Text style={type.heading} numberOfLines={1}>{project.name}</Text>
+          <Text style={type.secondary} numberOfLines={2}>{project.shortDescription}</Text>
+        </View>
+        <Pressable onPress={() => toggleFavorite(project.id)} hitSlop={10}
+          accessibilityLabel={isFavorite(project.id) ? 'Remove from favorites' : 'Add to favorites'}>
+          <Heart size={21} color={isFavorite(project.id) ? colors.violet : colors.textSecondary}
+            fill={isFavorite(project.id) ? colors.violet : 'transparent'} />
+        </Pressable>
+      </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+        {project.sample ? <Text style={styles.badgeSample}>Sample</Text> : null}
+        {category ? <Text style={styles.badge}>{category}</Text> : null}
+        {project.supportedPlatforms.map((p) => <Text key={p} style={styles.badge}>{p}</Text>)}
+        {project.latestVersion ? <Text style={styles.badge}>v{project.latestVersion}</Text> : null}
+      </View>
+    </GlassCard>
+  );
+}
+
+export function PrimaryButton({ label, onPress, disabled, loading }: {
+  label: string; onPress: () => void; disabled?: boolean; loading?: boolean;
+}) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled || loading} accessibilityRole="button"
+      style={({ pressed }) => ({ opacity: disabled ? 0.45 : pressed ? 0.88 : 1 })}>
+      <LinearGradient colors={[...gradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+        style={styles.primaryGradient}>
+        {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.primaryBtnText}>{label}</Text>}
+      </LinearGradient>
+    </Pressable>
+  );
+}
+
+export function OfflineBanner() {
+  const { offline, error, refresh } = useStore();
+  if (!offline && !error) return null;
+  return (
+    <Pressable onPress={refresh} style={styles.banner}>
+      <Text style={{ color: '#7A4A00', fontSize: 13, fontWeight: '600' }}>
+        {offline ? 'You are offline. Showing saved content — tap to retry.' : `${error} Tap to retry.`}
+      </Text>
+    </Pressable>
+  );
+}
+
+export const formatDate = (iso: string) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+const styles = StyleSheet.create({
+  glass: {
+    backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.glassBorder,
+    borderRadius: radius.lg, overflow: 'hidden', ...shadow,
+  },
+  search: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16,
+    height: 54, borderRadius: radius.pill, backgroundColor: colors.glass,
+    borderWidth: 1, borderColor: colors.glassBorder, overflow: 'hidden', ...shadow,
+  },
+  searchInput: { flex: 1, fontSize: 15, color: colors.text, height: '100%' },
+  chip: {
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill,
+    backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border,
+  },
+  chipActive: { backgroundColor: colors.violet, borderColor: colors.violet },
+  chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.lg, marginBottom: spacing.sm },
+  action: { color: colors.violet, fontWeight: '700', fontSize: 13 },
+  empty: { padding: spacing.lg, alignItems: 'center', gap: 10, marginTop: spacing.md },
+  primaryBtn: { backgroundColor: colors.violet, paddingHorizontal: 18, paddingVertical: 11, borderRadius: radius.pill, marginTop: 4 },
+  primaryGradient: { height: 54, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', ...shadow },
+  primaryBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
+  skel: { height: 14, borderRadius: 7, backgroundColor: colors.surfaceSecondary },
+  badge: {
+    fontSize: 11, fontWeight: '700', color: colors.violet, backgroundColor: colors.lavender,
+    paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.pill, overflow: 'hidden',
+  },
+  badgeSample: {
+    fontSize: 11, fontWeight: '800', color: '#7A4A00', backgroundColor: '#FFF1D6',
+    paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.pill, overflow: 'hidden',
+  },
+  banner: {
+    backgroundColor: '#FFF4DE', borderWidth: 1, borderColor: '#F3D9A4',
+    borderRadius: radius.md, padding: 12, marginBottom: spacing.md,
+  },
+});

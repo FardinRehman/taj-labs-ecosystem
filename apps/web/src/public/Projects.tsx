@@ -1,0 +1,300 @@
+import { useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Download, Rocket, Search } from 'lucide-react';
+import { Link, useDocumentTitle } from '../app/router';
+import { images } from '../assets/images';
+import { useAdminStore } from '../hooks/useAdminStore';
+import { formatDate } from '../utils';
+import { ApkDownloadButton, ApkStatusNote, PhoneFrame, PreviewBadge, SectionHeading, SmartImg } from './shared';
+
+export function ProjectsPage() {
+  useDocumentTitle('Projects — TAJ LABS');
+  const { state } = useAdminStore();
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('all');
+
+  const published = state.projects.filter((p) => p.status === 'published');
+  const visibleCategories = state.categories.filter((c) => c.visible);
+  const filtered = useMemo(
+    () =>
+      published.filter((p) => {
+        const cats = p.categoryIds?.length ? p.categoryIds : [p.categoryId];
+        return (
+          (category === 'all' || cats.includes(category)) &&
+          `${p.name} ${p.shortDescription}`.toLowerCase().includes(query.trim().toLowerCase())
+        );
+      }),
+    [published, category, query],
+  );
+
+  return (
+    <section className="px-4 py-12">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading
+          eyebrow="Projects"
+          title="Explore the ecosystem"
+          body="Published projects only — the same catalogue the Android app shows. Drafts and archived work stay private in the Admin Control Center."
+        />
+
+        <div className="glass-soft mx-auto mt-9 flex max-w-3xl flex-wrap items-center gap-2 rounded-full p-2">
+          <div className="relative min-w-48 flex-1">
+            <Search size={16} className="absolute top-1/2 left-3.5 -translate-y-1/2 text-taj-muted" />
+            <input
+              className="field !rounded-full !border-0 !bg-white/80 pl-10"
+              placeholder="Search projects…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              aria-label="Search projects"
+            />
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {[{ id: 'all', name: 'All' }, ...visibleCategories].map((c) => (
+              <button
+                key={c.id}
+                onClick={() => setCategory(c.id)}
+                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+                  category === c.id
+                    ? 'taj-gradient text-white shadow'
+                    : 'bg-white/70 text-taj-muted hover:bg-white hover:text-taj-ink'
+                }`}
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="glass-soft mx-auto mt-10 max-w-xl rounded-[2rem] px-6 py-14 text-center">
+            <h3 className="font-semibold text-taj-ink">No published projects match</h3>
+            <p className="mt-1 text-sm text-taj-muted">
+              Try a different search or category. New projects appear here as soon as they are
+              published in the Admin Control Center.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((p) => {
+              const cats = (p.categoryIds?.length ? p.categoryIds : [p.categoryId])
+                .map((id) => state.categories.find((c) => c.id === id)?.name)
+                .filter(Boolean);
+              const techs = p.technologyIds
+                .map((id) => state.technologies.find((t) => t.id === id)?.name)
+                .filter(Boolean);
+              return (
+                <article key={p.id} className="glass flex flex-col overflow-hidden rounded-[2rem]">
+                  <div className="relative">
+                    <SmartImg image={images.mobileHome} className="h-52 w-full object-cover object-top" />
+                    {p.featured && (
+                      <span className="taj-gradient absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-semibold text-white shadow">
+                        Featured
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-6">
+                    <h3 className="text-lg font-bold text-taj-ink">{p.name}</h3>
+                    <p className="mt-0.5 text-sm font-medium text-taj-violet">{p.shortDescription}</p>
+                    <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-taj-muted">
+                      {p.fullDescription}
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {[...cats, ...techs].slice(0, 6).map((name) => (
+                        <span key={name} className="rounded-full bg-taj-lavender px-2.5 py-0.5 text-[11px] font-semibold text-taj-violet">
+                          {name}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="mt-3 text-xs text-taj-muted">
+                      v{p.latestVersion} · {p.supportedPlatforms.join(' · ')}
+                    </p>
+                    <Link
+                      to={`/project/${p.slug}`}
+                      className="taj-gradient mt-4 inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(128,88,239,0.35)] hover:brightness-105"
+                    >
+                      View project <ArrowRight size={15} />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export function ProjectPage({ slug }: { slug: string }) {
+  const { state } = useAdminStore();
+  const project = state.projects.find((p) => p.slug === slug && p.status === 'published');
+  useDocumentTitle(project ? `${project.name} — TAJ LABS` : 'Project not found — TAJ LABS');
+
+  if (!project) {
+    return (
+      <section className="px-4 py-20">
+        <div className="glass mx-auto max-w-xl rounded-[2rem] px-6 py-14 text-center">
+          <h1 className="text-2xl font-bold text-taj-ink">Project not found</h1>
+          <p className="mt-2 text-sm text-taj-muted">
+            This project is not published (or does not exist). Only published projects are public.
+          </p>
+          <Link to="/projects" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-taj-violet hover:underline">
+            <ArrowLeft size={15} /> Back to projects
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
+  const features = project.features.split('\n').map((f) => f.trim()).filter(Boolean);
+  const cats = (project.categoryIds?.length ? project.categoryIds : [project.categoryId])
+    .map((id) => state.categories.find((c) => c.id === id)?.name)
+    .filter(Boolean);
+  const techs = project.technologyIds
+    .map((id) => state.technologies.find((t) => t.id === id)?.name)
+    .filter(Boolean);
+  const releases = state.releases
+    .filter((r) => r.projectId === project.id && r.published)
+    .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
+  const gallery = [
+    images.mobileHome, images.mobileExplore, images.mobileDetails,
+    images.mobileDownloads, images.mobileFavorites, images.mobileProfile,
+  ];
+
+  return (
+    <>
+      <section className="relative overflow-hidden px-4 pt-10 pb-14">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-70"
+          style={{
+            background:
+              'radial-gradient(680px 400px at 85% 0%, rgba(130,146,255,0.35), transparent 60%), radial-gradient(560px 380px at 5% 40%, rgba(128,88,239,0.2), transparent 60%)',
+          }}
+        />
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+          <div>
+            <Link to="/projects" className="inline-flex items-center gap-1.5 text-sm font-semibold text-taj-violet hover:underline">
+              <ArrowLeft size={15} /> All projects
+            </Link>
+            <div className="mt-5 flex items-center gap-4">
+              <SmartImg image={images.appIcon} className="h-16 w-16 rounded-[1.1rem] shadow-[0_14px_30px_rgba(100,116,220,0.3)]" />
+              <div>
+                <h1 className="text-4xl font-bold tracking-tight text-taj-ink">{project.name}</h1>
+                <p className="font-medium text-taj-violet">{project.shortDescription}</p>
+              </div>
+            </div>
+            <p className="mt-5 leading-relaxed text-taj-muted">{project.fullDescription}</p>
+            <div className="mt-5 flex flex-wrap gap-1.5">
+              {[...cats, ...techs].map((name) => (
+                <span key={name} className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-taj-violet ring-1 ring-[#8292ff]/25">
+                  {name}
+                </span>
+              ))}
+            </div>
+            <p className="mt-4 text-sm text-taj-muted">
+              Version {project.latestVersion} · {project.supportedPlatforms.join(' · ')}
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <ApkDownloadButton />
+              <Link
+                to="/download"
+                className="glass-soft inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-taj-ink hover:bg-white"
+              >
+                <Download size={16} /> Install steps
+              </Link>
+            </div>
+            <div className="mt-4">
+              <ApkStatusNote />
+            </div>
+          </div>
+          <div className="relative mx-auto flex w-full max-w-md items-end justify-center">
+            <div className="z-0 -mr-8 hidden w-40 rotate-[-5deg] sm:block">
+              <PhoneFrame image={images.mobileSplash} />
+            </div>
+            <div className="taj-float z-10 w-56 sm:w-64">
+              <PhoneFrame image={images.mobileHome} eager />
+            </div>
+            <div className="z-0 -ml-8 hidden w-40 rotate-[5deg] sm:block">
+              <PhoneFrame image={images.mobileDetails} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-4 py-12">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading eyebrow="Features" title={`Inside ${project.name}`} />
+          <div className="glass mx-auto mt-9 max-w-3xl rounded-[2rem] p-7">
+            <ul className="space-y-3.5">
+              {features.map((f) => (
+                <li key={f} className="flex gap-3 text-[15px] leading-relaxed text-taj-ink">
+                  <span className="taj-gradient mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-white">
+                    <Check size={12} />
+                  </span>
+                  {f}
+                </li>
+              ))}
+            </ul>
+            {project.installationInstructions && (
+              <p className="mt-6 rounded-2xl bg-white/60 p-4 text-sm text-taj-muted">
+                <strong className="text-taj-ink">Installing:</strong> {project.installationInstructions}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-4 py-12">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading
+            eyebrow="Screenshots"
+            title="A look at the app"
+            body="Floating liquid-glass navigation — Home, Explore, Downloads, Favorites and Profile — over soft lavender surfaces."
+          />
+          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {gallery.map((image) => (
+              <PhoneFrame key={image.src} image={image} />
+            ))}
+          </div>
+          <p className="mt-5 text-center">
+            <PreviewBadge>Concept screenshots from the TAJ LABS design film — preview</PreviewBadge>
+          </p>
+        </div>
+      </section>
+
+      <section className="px-4 py-12">
+        <div className="mx-auto max-w-3xl">
+          <SectionHeading eyebrow="Releases" title="Release history" />
+          <div className="mt-9 space-y-4">
+            {releases.length === 0 && (
+              <div className="glass-soft rounded-[2rem] px-6 py-10 text-center text-sm text-taj-muted">
+                No published releases yet.
+              </div>
+            )}
+            {releases.map((r) => (
+              <article key={r.id} className="glass rounded-[1.75rem] p-6">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="taj-gradient flex h-9 w-9 items-center justify-center rounded-xl text-white">
+                    <Rocket size={17} />
+                  </span>
+                  <h3 className="font-semibold text-taj-ink">{r.releaseTitle}</h3>
+                  {r.isLatest && (
+                    <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600">
+                      Latest
+                    </span>
+                  )}
+                  <span className="ml-auto text-xs text-taj-muted">
+                    v{r.version} · {formatDate(r.releaseDate)}
+                  </span>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-taj-muted">{r.changelog}</p>
+                <div className="mt-4">
+                  <ApkDownloadButton label={`Download v${r.version} APK`} />
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

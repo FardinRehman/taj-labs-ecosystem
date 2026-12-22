@@ -1,0 +1,90 @@
+import Constants from 'expo-constants';
+import * as Linking from 'expo-linking';
+import React, { useState } from 'react';
+import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Screen } from '../components/Screen';
+import { GlassCard, Logo } from '../components/ui';
+import { useStore } from '../store/AppStore';
+import { colors, spacing, type } from '../theme/tokens';
+
+function Row({ label, detail, onPress, right }: {
+  label: string; detail?: string; onPress?: () => void; right?: React.ReactNode;
+}) {
+  return (
+    <Pressable onPress={onPress} disabled={!onPress} style={styles.row}>
+      <View style={{ flex: 1 }}>
+        <Text style={type.body}>{label}</Text>
+        {detail ? <Text style={type.secondary}>{detail}</Text> : null}
+      </View>
+      {right}
+    </Pressable>
+  );
+}
+
+export default function Settings() {
+  const { prefs, setPrefs, clearCache, configured, refresh } = useStore();
+  const [cleared, setCleared] = useState(false);
+  const version = Constants.expoConfig?.version ?? '1.0.0';
+  const open = (url: string) => Linking.openURL(url).catch(() =>
+    Alert.alert('Could not open link', url));
+  return (
+    <Screen title="Settings" back tabPad={false}>
+      <Text style={styles.groupLabel}>PREFERENCES</Text>
+      <GlassCard style={{ paddingHorizontal: spacing.md }}>
+        <Row label="Theme" detail="Light liquid glass (designed theme)" />
+        <Row label="Notifications" detail="Release and announcement alerts"
+          right={<Switch value={prefs.notifications} trackColor={{ true: colors.violet }}
+            onValueChange={(v) => setPrefs({ notifications: v })} />} />
+        <Row label="Preview content"
+          detail="Off by default. Shows clearly-labelled sample projects so you can see the design populated before the backend is connected."
+          right={<Switch value={prefs.previewContent} trackColor={{ true: colors.violet }}
+            onValueChange={(v) => setPrefs({ previewContent: v })} />} />
+      </GlassCard>
+
+      <Text style={styles.groupLabel}>DATA</Text>
+      <GlassCard style={{ paddingHorizontal: spacing.md }}>
+        <Row label="Backend connection"
+          detail={configured ? 'Appwrite configured — published content syncs from the Admin Control Center.'
+            : 'Appwrite not configured yet. Add the public EXPO_PUBLIC_ values from .env.example.'} />
+        <Row label="Refresh content" onPress={refresh} />
+        <Row label="Clear local cache" detail={cleared ? 'Cache cleared.' : 'Removes cached project metadata on this device.'}
+          onPress={async () => { await clearCache(); setCleared(true); }} />
+      </GlassCard>
+
+      <Text style={styles.groupLabel}>ABOUT TAJ LABS</Text>
+      <GlassCard style={{ padding: spacing.md, gap: spacing.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <Logo size={52} />
+          <View>
+            <Text style={type.heading}>TAJ LABS</Text>
+            <Text style={type.secondary}>Your Projects. One Ecosystem.</Text>
+            <Text style={type.secondary}>Version {version}</Text>
+          </View>
+        </View>
+        <Text style={type.body}>
+          Taj Labs is a personal developer ecosystem to discover, explore, download and
+          follow software projects — managed once in the Admin Control Center and
+          published everywhere.
+        </Text>
+      </GlassCard>
+      <GlassCard style={{ paddingHorizontal: spacing.md, marginTop: spacing.md }}>
+        <Row label="GitHub" detail="github.com/FardinRehman/Taj-Labs"
+          onPress={() => open('https://github.com/FardinRehman/Taj-Labs')} />
+        <Row label="Website" detail="Set when the public website launches" />
+        <Row label="Contact" detail="Use Feedback & Suggestions in the app" />
+        <Row label="Privacy Policy" detail="To be published with the production release" />
+        <Row label="Terms of Use" detail="To be published with the production release" />
+      </GlassCard>
+      <Text style={[type.secondary, { textAlign: 'center', marginTop: spacing.lg }]}>
+        TAJ LABS — Rehman's Projects. One Ecosystem.
+      </Text>
+    </Screen>
+  );
+}
+const styles = StyleSheet.create({
+  groupLabel: { ...type.label, marginTop: spacing.lg, marginBottom: spacing.sm },
+  row: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.md,
+    paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border,
+  },
+});

@@ -1,0 +1,104 @@
+import { LayoutGrid, List } from 'lucide-react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Screen } from '../../components/Screen';
+import { Chip, EmptyState, ProjectCard, SearchField, SkeletonCard } from '../../components/ui';
+import { useStore } from '../../store/AppStore';
+import { colors, spacing, type } from '../../theme/tokens';
+import type { Platform } from '../../types';
+
+const platforms: Array<'All' | Platform> = ['All', 'Android', 'Windows', 'Web', 'Other'];
+const sorts = ['Recently updated', 'Name A–Z', 'Featured first'] as const;
+
+export default function Explore() {
+  const { content, loading } = useStore();
+  const [query, setQuery] = useState('');
+  const [categoryId, setCategoryId] = useState('all');
+  const [technologyId, setTechnologyId] = useState('all');
+  const [platform, setPlatform] = useState<'All' | Platform>('All');
+  const [sort, setSort] = useState<(typeof sorts)[number]>('Recently updated');
+  const [grid, setGrid] = useState(false);
+
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const filtered = content.projects.filter((p) =>
+      (!q || `${p.name} ${p.shortDescription}`.toLowerCase().includes(q)) &&
+      (categoryId === 'all' || p.categoryId === categoryId) &&
+      (technologyId === 'all' || p.technologyIds.includes(technologyId)) &&
+      (platform === 'All' || p.supportedPlatforms.includes(platform)));
+    return [...filtered].sort((a, b) =>
+      sort === 'Name A–Z' ? a.name.localeCompare(b.name)
+        : sort === 'Featured first' ? Number(b.featured) - Number(a.featured)
+        : b.updatedAt.localeCompare(a.updatedAt));
+  }, [content.projects, query, categoryId, technologyId, platform, sort]);
+
+  const filterRow = (children: React.ReactNode) => (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>{children}</ScrollView>
+  );
+
+  return (
+    <Screen title="Explore" subtitle="Discover projects across the Taj Labs ecosystem.">
+      <SearchField value={query} onChangeText={setQuery} />
+      <View style={{ marginTop: spacing.md, gap: 2 }}>
+        {filterRow(<>
+          <Chip label="All categories" active={categoryId === 'all'} onPress={() => setCategoryId('all')} />
+          {content.categories.map((c) => (
+            <Chip key={c.id} label={c.name} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
+          ))}
+        </>)}
+        {content.technologies.length > 0 ? filterRow(<>
+          <Chip label="All technologies" active={technologyId === 'all'} onPress={() => setTechnologyId('all')} />
+          {content.technologies.map((t) => (
+            <Chip key={t.id} label={t.name} active={technologyId === t.id} onPress={() => setTechnologyId(t.id)} />
+          ))}
+        </>) : null}
+        {filterRow(platforms.map((p) => (
+          <Chip key={p} label={p} active={platform === p} onPress={() => setPlatform(p)} />
+        )))}
+        {filterRow(sorts.map((s) => (
+          <Chip key={s} label={s} active={sort === s} onPress={() => setSort(s)} />
+        )))}
+      </View>
+
+      <View style={styles.resultRow}>
+        <Text style={type.secondary}>
+          {results.length} {results.length === 1 ? 'project' : 'projects'}
+        </Text>
+        <Pressable onPress={() => setGrid((g) => !g)} style={styles.toggle}
+          accessibilityLabel={grid ? 'Switch to list view' : 'Switch to grid view'}>
+          {grid ? <List size={19} color={colors.text} /> : <LayoutGrid size={19} color={colors.text} />}
+          <Text style={{ fontWeight: '700', color: colors.text }}>{grid ? 'List' : 'Grid'}</Text>
+        </Pressable>
+      </View>
+
+      {loading && content.projects.length === 0 ? (
+        <View style={{ gap: spacing.md }}><SkeletonCard /><SkeletonCard /></View>
+      ) : results.length === 0 ? (
+        <EmptyState title="Nothing found"
+          message={content.projects.length === 0
+            ? 'No projects have been published yet. Published projects will appear here automatically.'
+            : 'No projects match your search and filters. Try widening them.'}
+          actionLabel={content.projects.length ? 'Clear filters' : undefined}
+          onAction={() => { setQuery(''); setCategoryId('all'); setTechnologyId('all'); setPlatform('All'); }} />
+      ) : grid ? (
+        <View style={styles.grid}>
+          {results.map((p) => (
+            <View key={p.id} style={{ width: '47%', flexGrow: 1 }}>
+              <ProjectCard project={p} wide />
+            </View>
+          ))}
+        </View>
+      ) : (
+        <View style={{ gap: spacing.md }}>
+          {results.map((p) => <ProjectCard key={p.id} project={p} wide />)}
+        </View>
+      )}
+    </Screen>
+  );
+}
+const styles = StyleSheet.create({
+  resultRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: spacing.md },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+});
