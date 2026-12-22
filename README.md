@@ -10,10 +10,11 @@ One shared content model powering three surfaces for Fardin Rehman's personal de
 | `apps/mobile` | TAJ LABS Android app — Expo SDK 58 / React Native / TypeScript / Expo Router, package `com.tajlabs.app` |
 | `packages/shared/content.json` | Canonical shared content seed (site, categories, technologies, projects, releases, announcements) consumed by web, admin and mobile |
 | `scripts/sync-seed.mjs` | Copies the shared seed into each app (`node scripts/sync-seed.mjs`) |
+| `brand/` | Official logo (`taj-labs-logo.jpg`) + `generate_brand_assets.py`, which derives every icon, splash, OG image and brand visual for web, admin and mobile |
 
 ## How content flows
 
-1. `packages/shared/content.json` is the canonical seed — only real content (TAJ LABS itself); no invented projects, metrics or download links. Concept screenshots are labelled preview.
+1. `packages/shared/content.json` is the canonical seed — only real content (TAJ LABS itself); no invented projects, metrics or download links. All imagery is the official TAJ LABS logo (`brand/taj-labs-logo.jpg`) and brand visuals derived from it.
 2. The web/admin app initialises from the seed; admin edits persist in the browser's localStorage and can be exported/imported as the same JSON shape (Admin → Settings → Shared Content & Sync).
 3. The mobile app bundles the same seed and works fully locally; favorites/collections need no login.
 4. **Live cross-device sync** turns on with Appwrite: set the three public values (`VITE_APPWRITE_ENDPOINT`, `VITE_APPWRITE_PROJECT_ID`, `VITE_APPWRITE_DATABASE_ID` for web; `EXPO_PUBLIC_APPWRITE_*` for mobile — see each app's `.env.example`) and redeploy/rebuild. No API keys or secrets in client code, ever. Until then, admin auth/content are local to one browser — stated honestly in the UI, privacy policy and app READMEs.

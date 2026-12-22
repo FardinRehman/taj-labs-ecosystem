@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "tajlabs",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.tajlabs.app"
@@ -14,7 +14,7 @@
     "android": {
       "package": "com.tajlabs.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E9E7FF",
+        "backgroundColor": "#E3F0FF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -29,7 +29,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#F7F8FA",
+          "backgroundColor": "#F4F9FF",
           "image": "./assets/splash-icon.png",
           "imageWidth": 220
         }

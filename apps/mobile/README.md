@@ -7,11 +7,15 @@ explore, download and follow software projects.
 
 - Display name: **TAJ LABS**
 - Android package: `com.tajlabs.app` (changeable in `app.json` before first release — do not change it after publishing)
-- Design: light Apple-inspired liquid glass, soft white/lavender/icy-blue surfaces,
-  blue-violet accent (`#648BFF` / `#8292FF` / `#8058EF`), floating glass bottom
-  navigation (Home, Explore, Downloads, Favorites, Profile), original FR-inspired
-  geometric monogram (see `assets/logo.svg`, regenerate PNGs with
-  `python3 scripts/generate-brand-assets.py`).
+- Design: light Apple-inspired liquid glass (matte/frosted expo-blur),
+  soft white/icy-blue surfaces, logo-blue accent (`#1296E8` / `#0B5ED7` /
+  `#073B7A`), floating glass bottom navigation (Home, Explore, Downloads,
+  Favorites, Profile), official TL logo (regenerate all brand PNGs from
+  `brand/taj-labs-logo.jpg` with `python3 brand/generate_brand_assets.py`
+  from the repo root, or `python3 scripts/generate-brand-assets.py` here).
+- Appearance: System / Light / Dark (Settings → Appearance, quick toggle on
+  Profile), persisted in AsyncStorage preferences; dark is deep-navy matte
+  glass (expo-blur tint switches with the scheme), logo on a frosted chip.
 
 ## Stack
 
@@ -117,7 +121,7 @@ src/services/appwrite/  Config (env only), schema contract, REST repository
 src/data/           Seed categories; isolated sample preview content
 src/theme/          Centralised design tokens
 src/types/          Shared contracts mirroring the Admin Control Center
-scripts/            Brand asset generator (FR monogram PNGs)
+scripts/            Brand asset generator (delegates to brand/generate_brand_assets.py)
 assets/             Icon, adaptive icon layers, monochrome, splash, logos
 ```
 
