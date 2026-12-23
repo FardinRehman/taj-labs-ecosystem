@@ -1,5 +1,7 @@
 /**
- * Appwrite configuration — read purely from environment variables.
+ * Appwrite configuration — environment variables with the live project's
+ * PUBLIC values as defaults (endpoint/project/database IDs are not secrets;
+ * they ship in every client). Env vars override when set (e.g. in Vercel).
  * Only PUBLIC client configuration belongs here. Never add an Appwrite
  * server API key, R2 secret or GitHub token to any VITE_* variable:
  * those values are shipped to the browser.
@@ -27,9 +29,9 @@ export interface AppwriteConfig {
 }
 
 export const appwriteConfig: AppwriteConfig = {
-  endpoint: env.VITE_APPWRITE_ENDPOINT?.trim() || 'https://cloud.appwrite.io/v1',
-  projectId: env.VITE_APPWRITE_PROJECT_ID?.trim() || '',
-  databaseId: env.VITE_APPWRITE_DATABASE_ID?.trim() || '',
+  endpoint: env.VITE_APPWRITE_ENDPOINT?.trim() || 'https://sgp.cloud.appwrite.io/v1',
+  projectId: env.VITE_APPWRITE_PROJECT_ID?.trim() || '6b2b6a93000121d1eca3',
+  databaseId: env.VITE_APPWRITE_DATABASE_ID?.trim() || 'taj_labs',
   collections: {
     projects: env.VITE_APPWRITE_COLLECTION_PROJECTS?.trim() || 'projects',
     categories: env.VITE_APPWRITE_COLLECTION_CATEGORIES?.trim() || 'categories',

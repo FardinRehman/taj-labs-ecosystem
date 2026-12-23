@@ -36,11 +36,17 @@ export default function AdminApp() {
     return email ? { kind: 'admin', email } : { kind: 'signed-out' };
   });
   const [createSignal, setCreateSignal] = useState(0);
-  const { setActor } = useAdminStore();
+  const { setActor, setLiveAdmin } = useAdminStore();
 
   useEffect(() => {
-    if (auth.kind === 'admin') setActor(auth.email);
-  }, [auth, setActor]);
+    if (auth.kind === 'admin') {
+      setActor(auth.email);
+      // Appwrite session is live: pull remote content and diff-sync edits.
+      if (isAppwriteConfigured) setLiveAdmin(true);
+    } else if (auth.kind === 'signed-out') {
+      setLiveAdmin(false);
+    }
+  }, [auth, setActor, setLiveAdmin]);
 
   useEffect(() => {
     if (!isAppwriteConfigured) return;
@@ -62,7 +68,8 @@ export default function AdminApp() {
   const handleLogout = async () => {
     if (isAppwriteConfigured) await logout().catch(() => undefined);
     endLocalSession();
-    setActor('Administrator (local mode)');
+    setActor('Administrator');
+    setLiveAdmin(false);
     setAuth({ kind: 'signed-out' });
     navigate('/admin');
   };

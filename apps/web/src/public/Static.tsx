@@ -6,6 +6,7 @@ import { useAdminStore } from '../hooks/useAdminStore';
 import type { FeedbackCategory } from '../types';
 import { nowIso, uid } from '../utils';
 import { SectionHeading } from './shared';
+import { submitPublicRecord } from '../services/appwrite/contentSync';
 
 function LegalPage({
   title,
@@ -33,8 +34,8 @@ export function PrivacyPage() {
       <p>
         TAJ LABS is a personal developer ecosystem by {seedContent.site.owner} — an Android app,
         this website and an Admin Control Center. This policy describes what the website and app
-        actually do today, in plain language. If behaviour changes (for example when live sync is
-        switched on), this page will be updated first.
+        actually do today, in plain language. Live sync through Appwrite is switched on, as
+        described below.
       </p>
 
       <h2>What we do not do</h2>
@@ -47,28 +48,28 @@ export function PrivacyPage() {
 
       <h2>Data stored on your device</h2>
       <p>
-        This website uses your browser&apos;s <strong>localStorage</strong> only, for functional
-        purposes:
+        This website uses your browser&apos;s <strong>localStorage</strong> for functional
+        purposes, and Appwrite (see below) for live content:
       </p>
       <ul>
         <li>
-          <strong>Site content &amp; admin data:</strong> the published content model (projects,
-          releases, announcements) and, for the administrator, Admin Control Center records are
-          cached/kept in localStorage so the site works and admin edits persist on that device.
+          <strong>Site content &amp; admin data:</strong> published content (projects, releases,
+          announcements) is served from Appwrite and cached in localStorage so the site still
+          works offline. Drafts and admin records are only visible to the signed-in administrator.
         </li>
         <li>
-          <strong>Admin sign-in:</strong> the administrator&apos;s password is never stored. Only a
-          salted SHA-256 hash is kept in localStorage on the admin&apos;s own browser, plus a
-          session marker so they stay signed in if they choose “remember session”.
+          <strong>Admin sign-in:</strong> the administrator signs in through Appwrite
+          Authentication. The password is never stored by this website; Appwrite keeps a session
+          cookie/local session so the admin stays signed in.
         </li>
         <li>
-          <strong>Download clicks:</strong> tapping a download button records a local count in your
-          own browser (used by the admin Analytics view on that same device). It is not sent
-          anywhere and contains no personal information.
+          <strong>Download clicks:</strong> tapping a download button records an anonymous event
+          (project, platform, time — no personal information, no IP-based profiling by us) in
+          Appwrite for the admin Analytics view, plus a local copy in your browser.
         </li>
         <li>
-          <strong>Feedback you type:</strong> if you submit the support form, your message is saved
-          in your browser&apos;s local storage (see “Support messages” below).
+          <strong>Feedback you type:</strong> if you submit the support form, your message is sent
+          to Appwrite and appears in the Admin Control Center inbox (see “Support messages” below).
         </li>
       </ul>
       <p>
@@ -78,9 +79,9 @@ export function PrivacyPage() {
 
       <h2>Support messages</h2>
       <p>
-        The support form currently stores your message in your own browser so it appears in the
-        Admin Control Center on that device; it is <strong>not yet transmitted to a server</strong>{' '}
-        because live sync (Appwrite) is not configured yet. For anything important, email{' '}
+        The support form (and the Android app&apos;s feedback screen) sends your message — with the
+        name and email you choose to include — to the owner&apos;s Appwrite project, where only the
+        administrator can read it. You can also email{' '}
         <a href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a> — email is handled by the mailbox
         provider under its own privacy terms. Only include information you are comfortable sharing
         by email.
@@ -94,19 +95,18 @@ export function PrivacyPage() {
         does not use those logs for tracking or profiling.
       </p>
 
-      <h2>Future live sync (Appwrite)</h2>
+      <h2>Live sync (Appwrite)</h2>
       <p>
-        The ecosystem is designed to sync through Appwrite (authentication and database) once the
-        owner configures it. At that point, published content and any feedback you submit would be
-        stored in that Appwrite project, and admin sign-in would use Appwrite Authentication.
-        This policy will be updated to describe exactly what is stored and where before that
-        switch is turned on for visitors.
+        Published content, feedback/suggestions you submit, anonymous download-click events and
+        the administrator account are stored in the owner&apos;s Appwrite Cloud project (Singapore
+        region). Only published records are readable by visitors; drafts, feedback and admin data
+        require the administrator&apos;s signed-in account. Appwrite processes this data under its
+        own privacy terms as the backend provider.
       </p>
 
       <h2>Children</h2>
       <p>
-        TAJ LABS is a developer portfolio/ecosystem and is not directed at children. No personal
-        data is knowingly collected from anyone through this website today.
+        TAJ LABS is a developer portfolio/ecosystem and is not directed at children. Only the feedback details a visitor chooses to submit are collected, as described above.
       </p>
 
       <h2>Your choices &amp; contact</h2>
@@ -220,8 +220,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
     q: 'I found a bug or have an idea. Where do I send it?',
     a: (
       <>
-        Use the form below or email <a href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a>. Email is
-        the guaranteed route while live sync is being connected.
+        Use the form below or email <a href={`mailto:${OWNER_EMAIL}`}>{OWNER_EMAIL}</a>. Email also works if you prefer.
       </>
     ),
   },
@@ -237,30 +236,37 @@ export function SupportPage() {
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
 
-  const submit = (e: FormEvent) => {
+  const [sendError, setSendError] = useState('');
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!message.trim()) return;
     const t = nowIso();
-    update({
-      feedback: [
-        {
-          id: uid(),
-          name: name.trim() || 'Website visitor',
-          email: email.trim(),
-          category,
-          message: message.trim(),
-          status: 'New',
-          internalNotes: '',
-          createdAt: t,
-          updatedAt: t,
-        },
-        ...state.feedback,
-      ],
-    });
-    notify('New feedback received', `${category} from ${name.trim() || 'website visitor'}`, 'feedback');
-    toast('Feedback saved');
-    setSent(true);
-    setMessage('');
+    const record = {
+      id: uid(),
+      name: name.trim() || 'Website visitor',
+      email: email.trim(),
+      category,
+      message: message.trim(),
+      status: 'New' as const,
+      internalNotes: '',
+      createdAt: t,
+      updatedAt: t,
+    };
+    try {
+      // Live: lands in the Admin Control Center inbox via Appwrite.
+      await submitPublicRecord('feedback', record);
+      update({ feedback: [record, ...state.feedback] });
+      notify('New feedback received', `${category} from ${record.name}`, 'feedback');
+      toast('Feedback sent');
+      setSendError('');
+      setSent(true);
+      setMessage('');
+    } catch {
+      setSent(false);
+      setSendError(
+        `Could not reach the server just now — please email ${OWNER_EMAIL} instead so your message is not lost.`,
+      );
+    }
   };
 
   return (
@@ -329,20 +335,23 @@ export function SupportPage() {
             </span>
             <h2 className="text-lg font-bold text-taj-ink">Send feedback</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-taj-muted">
-              Bug reports, feature requests and suggestions land in the Admin Control Center inbox.
-              Note: until live sync (Appwrite) is connected, this form saves in your own browser —
-              for anything important, also email us.
+              Bug reports, feature requests and suggestions are sent through Appwrite and land in
+              the Admin Control Center inbox.
             </p>
 
+            {sendError && (
+              <p role="alert" className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">
+                {sendError}
+              </p>
+            )}
             {sent && (
               <p className="mt-4 flex items-start gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
                 <CheckCircle2 size={17} className="mt-0.5 shrink-0" />
-                Thank you — your feedback was saved to the inbox on this device. For a guaranteed
-                delivery today, email {OWNER_EMAIL} as well.
+                Thank you — your feedback was sent to the Admin Control Center inbox.
               </p>
             )}
 
-            <form onSubmit={submit} className="mt-5 space-y-4">
+            <form onSubmit={(e) => void submit(e)} className="mt-5 space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
                   <span className="mb-1.5 block text-xs font-semibold tracking-wide text-taj-muted uppercase">Your name</span>

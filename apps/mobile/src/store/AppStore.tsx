@@ -89,6 +89,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (!isAppwriteConfigured) { setContent(safeSeedContent); setError(''); return; }
       setLoading(true);
       const fresh = sanitizeContent(await fetchPublishedContent());
+      if (!fresh.projects.length) {
+        // Backend reachable but catalogue not imported yet: keep the seed
+        // rather than showing an empty app.
+        setContent((prev) => (prev.projects.length ? prev : safeSeedContent));
+        setError('');
+        return;
+      }
       setContent(fresh); setError('');
       persist(KEYS.cache, fresh);
     } catch (e) {

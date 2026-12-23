@@ -11,6 +11,12 @@ import {
 import type { AdminState, SectionId } from '../types';
 import { seedAdminState } from '../data/content';
 import { nowIso, uid } from '../utils';
+import { isAppwriteConfigured } from '../services/appwrite/config';
+import {
+  fetchRemoteState,
+  recordAnalyticsEvent,
+  syncStateDiff,
+} from '../services/appwrite/contentSync';
 
 const STORAGE_KEY = 'taj-labs-ecosystem-v2';
 
@@ -18,9 +24,10 @@ const STORAGE_KEY = 'taj-labs-ecosystem-v2';
  * Initial state comes from the shared seed (src/data/content.json, synced from
  * packages/shared/content.json): the real TAJ LABS project, its 1.0.0 release,
  * categories, technologies and announcement are visible immediately. Admin
- * edits persist in localStorage; Settings can export/import the shared JSON
- * or reset back to the seed. Live Appwrite sync replaces this local copy once
- * VITE_APPWRITE_* values are configured.
+ * edits persist in localStorage as a cache. Appwrite is the live source of
+ * truth: public pages read published content from it (seed fallback when
+ * unreachable/empty), and once an admin signs in, remote content replaces
+ * the local copy and every edit diff-syncs back to Appwrite.
  */
 function loadState(): AdminState {
   const seed = seedAdminState();
@@ -77,16 +84,27 @@ interface StoreApi {
   toasts: { id: string; message: string }[];
   actor: string;
   setActor: (actor: string) => void;
+  /** Appwrite sync state: seed fallback, live, awaiting seed import, error. */
+  syncStatus: SyncStatus;
+  /** Called by AdminApp when the Appwrite admin session starts/ends. */
+  setLiveAdmin: (active: boolean) => void;
+  /** Re-pull all content from Appwrite (admin session). */
+  reloadRemote: () => Promise<void>;
 }
+
+export type SyncStatus = 'seed' | 'live' | 'needs-import' | 'error';
 
 const StoreContext = createContext<StoreApi | null>(null);
 
 export function AdminStoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AdminState>(loadState);
   const [toasts, setToasts] = useState<{ id: string; message: string }[]>([]);
-  const [actor, setActor] = useState('Administrator (local mode)');
+  const [actor, setActor] = useState('Administrator');
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('seed');
   const stateRef = useRef(state);
   stateRef.current = state;
+  const liveAdminRef = useRef(false);
+  const syncChain = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
     try {
@@ -97,18 +115,41 @@ export function AdminStoreProvider({ children }: { children: ReactNode }) {
   }, [state]);
 
   const update = useCallback((patch: Partial<AdminState>) => {
-    setState((s) => ({ ...s, ...patch }));
+    const prev = stateRef.current;
+    const next = { ...prev, ...patch };
+    setState(next);
+    if (!isAppwriteConfigured) return;
+    if (liveAdminRef.current) {
+      // Serialize writes so rapid edits cannot race each other.
+      syncChain.current = syncChain.current
+        .then(() => syncStateDiff(prev, next))
+        .catch(() => {
+          setSyncStatus('error');
+          toastRef.current('Appwrite sync failed — change kept locally, will retry on next edit');
+        });
+    } else if (patch.analyticsEvents && patch.analyticsEvents[0]) {
+      void recordAnalyticsEvent(
+        patch.analyticsEvents[0] as unknown as Record<string, unknown> & { id: string },
+      );
+    }
   }, []);
 
   const log = useCallback(
     (action: string, recordLabel: string, metadata = '') => {
-      setState((s) => ({
-        ...s,
+      const prev = stateRef.current;
+      const next: AdminState = {
+        ...prev,
         auditLogs: [
           { id: uid(), action, actor, recordLabel, metadata, createdAt: nowIso() },
-          ...s.auditLogs,
+          ...prev.auditLogs,
         ].slice(0, 500),
-      }));
+      };
+      setState(next);
+      if (isAppwriteConfigured && liveAdminRef.current) {
+        syncChain.current = syncChain.current
+          .then(() => syncStateDiff(prev, next))
+          .catch(() => undefined);
+      }
     },
     [actor],
   );
@@ -129,9 +170,67 @@ export function AdminStoreProvider({ children }: { children: ReactNode }) {
     window.setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3800);
   }, []);
 
+  const toastRef = useRef(toast);
+  toastRef.current = toast;
+
+  const reloadRemote = useCallback(async () => {
+    if (!isAppwriteConfigured) return;
+    try {
+      const remote = await fetchRemoteState();
+      if (remote.projects && remote.projects.length > 0) {
+        setState((s) => ({ ...s, ...remote }));
+        setSyncStatus('live');
+      } else {
+        // Backend reachable but empty: keep showing the seed until the
+        // admin runs "Import seed to Appwrite" in Settings.
+        setSyncStatus('needs-import');
+      }
+    } catch {
+      setSyncStatus('error');
+    }
+  }, []);
+
+  const setLiveAdmin = useCallback(
+    (active: boolean) => {
+      liveAdminRef.current = active;
+      if (active) void reloadRemote();
+    },
+    [reloadRemote],
+  );
+
+  // Public read: published content from Appwrite replaces the seed when the
+  // backend has content; any failure silently keeps the seed fallback.
+  useEffect(() => {
+    if (!isAppwriteConfigured) return;
+    let cancelled = false;
+    fetchRemoteState()
+      .then((remote) => {
+        if (cancelled || liveAdminRef.current) return;
+        if (remote.projects && remote.projects.length > 0) {
+          setState((s) => ({
+            ...s,
+            projects: remote.projects ?? s.projects,
+            categories: remote.categories?.length ? remote.categories : s.categories,
+            technologies: remote.technologies?.length ? remote.technologies : s.technologies,
+            releases: remote.releases ?? s.releases,
+            screenshots: remote.screenshots?.length ? remote.screenshots : s.screenshots,
+            announcements: remote.announcements ?? s.announcements,
+          }));
+          setSyncStatus('live');
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const api = useMemo<StoreApi>(
-    () => ({ state, update, log, notify, toast, toasts, actor, setActor }),
-    [state, update, log, notify, toast, toasts, actor],
+    () => ({
+      state, update, log, notify, toast, toasts, actor, setActor,
+      syncStatus, setLiveAdmin, reloadRemote,
+    }),
+    [state, update, log, notify, toast, toasts, actor, syncStatus, setLiveAdmin, reloadRemote],
   );
 
   return <StoreContext.Provider value={api}>{children}</StoreContext.Provider>;

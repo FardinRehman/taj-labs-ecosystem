@@ -1,10 +1,11 @@
-/** Public Appwrite configuration from EXPO_PUBLIC_ env vars only.
- * A server API key must never ship in the mobile app. */
+/** Public Appwrite configuration: EXPO_PUBLIC_ env vars with the live
+ * project's public values as defaults (not secrets). A server API key must
+ * never ship in the mobile app. */
 const env = (key: string, fallback = '') => (process.env[key] ?? fallback).trim();
 export const appwriteConfig = {
-  endpoint: env('EXPO_PUBLIC_APPWRITE_ENDPOINT', 'https://cloud.appwrite.io/v1').replace(/\/$/, ''),
-  projectId: env('EXPO_PUBLIC_APPWRITE_PROJECT_ID'),
-  databaseId: env('EXPO_PUBLIC_APPWRITE_DATABASE_ID'),
+  endpoint: env('EXPO_PUBLIC_APPWRITE_ENDPOINT', 'https://sgp.cloud.appwrite.io/v1').replace(/\/$/, ''),
+  projectId: env('EXPO_PUBLIC_APPWRITE_PROJECT_ID', '6b2b6a93000121d1eca3'),
+  databaseId: env('EXPO_PUBLIC_APPWRITE_DATABASE_ID', 'taj_labs'),
   collections: {
     projects: env('EXPO_PUBLIC_APPWRITE_PROJECTS_COLLECTION', 'projects'),
     categories: env('EXPO_PUBLIC_APPWRITE_CATEGORIES_COLLECTION', 'categories'),

@@ -185,7 +185,7 @@
         "vite",
         "appwrite"
       ],
-      "version": "1.0.1",
+      "version": "1.0.2",
       "githubUrl": "https://github.com/FardinRehman/taj-labs-ecosystem",
       "websiteUrl": "https://taj-labs-ecosystem.vercel.app",
       "thumbnailUrl": "/images/brand-ecosystem.jpg",
@@ -687,6 +687,17 @@
   ],
   "releases": [
     {
+      "id": "taj-labs-1-0-2",
+      "projectId": "taj-labs",
+      "version": "1.0.2",
+      "title": "TAJ LABS 1.0.2 — live sync with Appwrite",
+      "notes": "The Android app, public website and Admin Control Center now sync live through Appwrite: published projects, releases and announcements update without a new APK, and feedback/suggestions from the app land in the admin inbox. Bundled content remains as the offline fallback. Test build signed for direct installation; not a Play Store release.",
+      "platform": "Android",
+      "status": "published",
+      "publishedAt": "2026-12-23",
+      "downloadPath": "/downloads/taj-labs.apk"
+    },
+    {
       "id": "taj-labs-1-0-1",
       "projectId": "taj-labs",
       "version": "1.0.1",
@@ -776,5 +787,5 @@
     }
   ],
   "updatedAt": "2026-12-23",
-  "version": 3
+  "version": 4
 }

@@ -24,8 +24,9 @@ async function request(path: string, init?: RequestInit): Promise<unknown> {
 
 async function listDocuments(collection: string): Promise<Doc[]> {
   const { databaseId } = appwriteConfig;
+  const query = encodeURIComponent(JSON.stringify({ method: 'limit', values: [500] }));
   const data = (await request(
-    `/databases/${databaseId}/collections/${collection}/documents`,
+    `/databases/${databaseId}/collections/${collection}/documents?queries[]=${query}`,
   )) as { documents?: unknown } | null;
   return Array.isArray(data?.documents)
     ? (data.documents as unknown[]).filter(

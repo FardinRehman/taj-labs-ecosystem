@@ -15,13 +15,12 @@ One shared content model powering three surfaces for Fardin Rehman's personal de
 ## How content flows
 
 1. `packages/shared/content.json` is the canonical seed — only real content (TAJ LABS itself); no invented projects, metrics or download links. All imagery is the official TAJ LABS logo (`brand/taj-labs-logo.jpg`) and brand visuals derived from it.
-2. The web/admin app initialises from the seed; admin edits persist in the browser's localStorage and can be exported/imported as the same JSON shape (Admin → Settings → Shared Content & Sync).
-3. The mobile app bundles the same seed and works fully locally; favorites/collections need no login.
-4. **Live cross-device sync** turns on with Appwrite: set the three public values (`VITE_APPWRITE_ENDPOINT`, `VITE_APPWRITE_PROJECT_ID`, `VITE_APPWRITE_DATABASE_ID` for web; `EXPO_PUBLIC_APPWRITE_*` for mobile — see each app's `.env.example`) and redeploy/rebuild. No API keys or secrets in client code, ever. Until then, admin auth/content are local to one browser — stated honestly in the UI, privacy policy and app READMEs.
+2. **Appwrite is the live source of truth** (Singapore region, database `taj_labs`): public pages/app read published content from it, admin edits diff-sync to it, feedback/suggestions land in the admin inbox. Public client values are committed in `apps/web/.env.production` / `apps/mobile/.env` and as code defaults — they are not secrets; no API key ever ships in client code.
+3. The bundled seed remains the offline fallback everywhere; favorites/collections need no login. First-time setup: create the admin user in the Appwrite console (Auth → create user → add label `admin`), sign in at `/admin`, then Settings → Shared Content & Sync → **Import seed to Appwrite** once.
 
 ## Admin first run
 
-Open `/admin`, email `fardinrehman63@gmail.com` is prefilled, choose a password (≥10 chars) — only a salted hash is stored locally. No public registration, no hardcoded password.
+Open `/admin` and sign in with the Appwrite admin account (email `fardinrehman63@gmail.com`, label `admin`). No public registration, no hardcoded password.
 
 ## APK download
 
@@ -38,8 +37,8 @@ cd apps/mobile && npm install && npm run typecheck
 
 ## Deploy (Vercel)
 
-Deploy `apps/web` (its `vercel.json` sets the Vite build, SPA rewrites, APK/image headers). Set the `VITE_APPWRITE_*` env vars in Vercel when Appwrite values are available.
+Deploy `apps/web` (its `vercel.json` sets the Vite build, SPA rewrites, APK/image headers). Appwrite public values ship in `apps/web/.env.production`; Vercel env vars can override them.
 
 ## Snapshot note
 
-This repository was pushed as a UTF-8 text snapshot: `node_modules`, `dist`, `.env*` (except `.env.example`), and binary files (PNG/JPG images, APK, Gradle wrapper jar, keystores) are excluded. Key web images have lazy base64 fallbacks in `apps/web/src/assets/fallbacks.ts` so the site still renders from source alone; mobile icon/splash PNGs live in the local workspace copy of `apps/mobile/assets`.
+This repository was pushed as a UTF-8 text snapshot: `node_modules`, `dist`, `.env*` (except `.env.example`, web `.env.production` and mobile `.env`, which hold only public Appwrite IDs), and binary files (PNG/JPG images, APK, Gradle wrapper jar, keystores) are excluded. Key web images have lazy base64 fallbacks in `apps/web/src/assets/fallbacks.ts` so the site still renders from source alone; mobile icon/splash PNGs live in the local workspace copy of `apps/mobile/assets`.
