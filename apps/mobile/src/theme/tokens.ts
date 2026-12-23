@@ -37,9 +37,9 @@ export const shadow = {
 
 export function makeType(c: Palette) {
   return {
-    display: { fontSize: 32, fontWeight: '800' as const, letterSpacing: -0.6, color: c.text },
-    title: { fontSize: 22, fontWeight: '800' as const, letterSpacing: -0.4, color: c.text },
-    heading: { fontSize: 17, fontWeight: '700' as const, color: c.text },
+    display: { fontSize: 28, fontWeight: '800' as const, letterSpacing: -0.6, color: c.text },
+    title: { fontSize: 20, fontWeight: '800' as const, letterSpacing: -0.4, color: c.text },
+    heading: { fontSize: 16, fontWeight: '700' as const, color: c.text },
     body: { fontSize: 15, lineHeight: 22, color: c.text },
     secondary: { fontSize: 13, lineHeight: 19, color: c.textSecondary },
     label: { fontSize: 12, fontWeight: '700' as const, letterSpacing: 0.8, color: c.textSecondary },

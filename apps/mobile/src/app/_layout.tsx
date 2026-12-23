@@ -2,10 +2,19 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
+import { Text, TextInput } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppErrorBoundary, ErrorFallback } from '../components/ErrorFallback';
 import { AppProvider } from '../store/AppStore';
 import { ThemeProvider, useTheme } from '../theme/ThemeContext';
+
+// Cap system font-scale amplification: with a large Android font size the
+// whole UI overflowed (cut-off tagline, one-letter-per-line category names,
+// overlapping tab labels). 1.15 still respects accessibility scaling a
+// little while keeping every layout inside a 360px-wide screen.
+const textDefaults = { maxFontSizeMultiplier: 1.15 };
+(Text as any).defaultProps = { ...((Text as any).defaultProps ?? {}), ...textDefaults };
+(TextInput as any).defaultProps = { ...((TextInput as any).defaultProps ?? {}), ...textDefaults };
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 

@@ -31,11 +31,11 @@ export default function Home() {
   return (
     <Screen>
       <View style={styles.headerRow}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 }}>
           <Logo size={44} />
-          <View>
-            <Text style={styles.brand}>TAJ LABS</Text>
-            <Text style={type.secondary}>Your Projects. One Ecosystem.</Text>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={styles.brand} numberOfLines={1}>TAJ LABS</Text>
+            <Text style={type.secondary} numberOfLines={1}>Your Projects. One Ecosystem.</Text>
           </View>
         </View>
         <Pressable onPress={() => safePush('/announcements')} style={styles.iconBtn}
@@ -72,8 +72,8 @@ export default function Home() {
               <GlassCard onPress={() => safePush(projectHref(featured.id))}
                 style={{ padding: spacing.md, gap: 10 }}>
                 <ProjectArtwork project={featured} height={180} />
-                <Text style={type.title}>{featured.name || 'TAJ LABS project'}</Text>
-                <Text style={type.secondary}>{featured.shortDescription ?? ''}</Text>
+                <Text style={type.title} numberOfLines={2}>{featured.name || 'TAJ LABS project'}</Text>
+                <Text style={type.secondary} numberOfLines={3}>{featured.shortDescription ?? ''}</Text>
                 <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
                   {featured.sample ? <Chip label="Sample" /> : null}
                   {(Array.isArray(featured.supportedPlatforms) ? featured.supportedPlatforms : []).map((p) => <Chip key={String(p)} label={String(p)} />)}
@@ -93,9 +93,9 @@ export default function Home() {
           <SectionHeader title="Explore Categories" />
           <View style={styles.grid}>
             {categories.map((c) => (
-              <GlassCard key={c.id} onPress={() => safePush('/(tabs)/explore')}
+              <GlassCard key={c.id} onPress={() => safePush(`/(tabs)/explore?category=${encodeURIComponent(c.id)}`)}
                 style={styles.categoryCard}>
-                <Text style={type.heading}>{c.name ?? ''}</Text>
+                <Text style={[type.heading, { fontSize: 15 }]} numberOfLines={2}>{c.name ?? ''}</Text>
                 <Text style={type.secondary} numberOfLines={2}>{c.description ?? ''}</Text>
               </GlassCard>
             ))}
@@ -166,7 +166,7 @@ export default function Home() {
 }
 const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  brand: { fontSize: 20, fontWeight: '800', letterSpacing: 1.2, color: colors.text },
+  brand: { fontSize: 19, fontWeight: '800', letterSpacing: 1.2, color: colors.text },
   iconBtn: {
     width: 44, height: 44, borderRadius: 22, backgroundColor: colors.glass,
     borderWidth: 1, borderColor: colors.glassBorder, alignItems: 'center', justifyContent: 'center',
@@ -174,7 +174,7 @@ const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   previewNote: { marginTop: spacing.md, color: '#7A4A00', fontWeight: '700', fontSize: 13 },
   viewProject: { color: colors.violet, fontWeight: '800', fontSize: 15 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  categoryCard: { padding: spacing.md, gap: 4, width: '47%', flexGrow: 1 },
+  categoryCard: { padding: spacing.md, gap: 4, width: '47%', flexGrow: 1, minWidth: 140 },
   releaseRow: { padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   footer: { textAlign: 'center', color: colors.textSecondary, fontSize: 12, marginTop: spacing.xl },
 });
