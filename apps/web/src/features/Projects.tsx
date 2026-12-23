@@ -6,6 +6,7 @@ import {
   Badge, Btn, Card, ConfirmDialog, EmptyState, Field, Modal, SectionHeader, statusTone,
 } from '../components/ui';
 import { formatDate, isValidUrl, nowIso, slugify, uid } from '../utils';
+import { ImageUploadField } from '../components/ImageUploadField';
 
 const PLATFORMS: Platform[] = ['Android', 'Windows', 'Web', 'Other'];
 
@@ -309,8 +310,10 @@ export function Projects({ createSignal }: { createSignal: number }) {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Logo URL"><input className="field" value={editing.logoUrl} onChange={(e) => setEditing({ ...editing, logoUrl: e.target.value })} placeholder="https://…" /></Field>
-              <Field label="Thumbnail URL"><input className="field" value={editing.thumbnailUrl} onChange={(e) => setEditing({ ...editing, thumbnailUrl: e.target.value })} placeholder="https://…" /></Field>
+              <ImageUploadField label="Logo" value={editing.logoUrl}
+                onChange={(logoUrl) => setEditing({ ...editing, logoUrl })} />
+              <ImageUploadField label="Thumbnail" value={editing.thumbnailUrl}
+                onChange={(thumbnailUrl) => setEditing({ ...editing, thumbnailUrl })} />
               <Field label="GitHub repository URL"><input className="field" value={editing.githubUrl} onChange={(e) => setEditing({ ...editing, githubUrl: e.target.value })} placeholder="https://github.com/…" /></Field>
               <Field label="Documentation URL"><input className="field" value={editing.documentationUrl} onChange={(e) => setEditing({ ...editing, documentationUrl: e.target.value })} placeholder="https://…" /></Field>
               <Field label="Website URL"><input className="field" value={editing.websiteUrl} onChange={(e) => setEditing({ ...editing, websiteUrl: e.target.value })} placeholder="https://…" /></Field>

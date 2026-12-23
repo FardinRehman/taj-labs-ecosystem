@@ -6,6 +6,7 @@ import {
   Badge, Btn, Card, ConfirmDialog, EmptyState, Field, Modal, SectionHeader, statusTone,
 } from '../components/ui';
 import { formatDate, isValidUrl, nowIso, uid } from '../utils';
+import { ImageUploadField } from '../components/ImageUploadField';
 
 const TYPES: AnnouncementType[] = ['General', 'New Release', 'Update', 'Maintenance', 'Important Notice'];
 
@@ -131,10 +132,8 @@ export function Announcements({ createSignal }: { createSignal: number }) {
                   {state.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </Field>
-              <Field label="Image URL">
-                <input className="field" value={editing.imageUrl} placeholder="https://…"
-                  onChange={(e) => setEditing({ ...editing, imageUrl: e.target.value })} />
-              </Field>
+              <ImageUploadField label="Image" value={editing.imageUrl}
+                onChange={(imageUrl) => setEditing({ ...editing, imageUrl })} />
             </div>
             {error && <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-600">{error}</p>}
             <div className="flex flex-wrap justify-end gap-2">
