@@ -3,13 +3,16 @@ import * as Linking from 'expo-linking';
 import React, { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
-import { GlassCard, Logo } from '../components/ui';
+import { Chip, GlassCard, LogoFull } from '../components/ui';
 import { useStore } from '../store/AppStore';
-import { colors, spacing, type } from '../theme/tokens';
+import { spacing, type Palette, type TypeScale } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeContext';
 
 function Row({ label, detail, onPress, right }: {
   label: string; detail?: string; onPress?: () => void; right?: React.ReactNode;
 }) {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={styles.row}>
       <View style={{ flex: 1 }}>
@@ -22,6 +25,8 @@ function Row({ label, detail, onPress, right }: {
 }
 
 export default function Settings() {
+  const { colors, type, preference, setPreference } = useTheme();
+  const styles = makeStyles(colors, type);
   const { prefs, setPrefs, clearCache, configured, refresh } = useStore();
   const [cleared, setCleared] = useState(false);
   const version = Constants.expoConfig?.version ?? '1.0.0';
@@ -31,7 +36,20 @@ export default function Settings() {
     <Screen title="Settings" back tabPad={false}>
       <Text style={styles.groupLabel}>PREFERENCES</Text>
       <GlassCard style={{ paddingHorizontal: spacing.md }}>
-        <Row label="Theme" detail="Light liquid glass (designed theme)" />
+        <View style={{ paddingVertical: 14, gap: 10 }}>
+          <View>
+            <Text style={type.body}>Appearance</Text>
+            <Text style={type.secondary}>
+              Light or dark matte liquid glass. System follows your phone.
+            </Text>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {(['system', 'light', 'dark'] as const).map((p) => (
+              <Chip key={p} label={p === 'system' ? 'System' : p === 'light' ? 'Light' : 'Dark'}
+                active={preference === p} onPress={() => setPreference(p)} />
+            ))}
+          </View>
+        </View>
         <Row label="Notifications" detail="Release and announcement alerts"
           right={<Switch value={prefs.notifications} trackColor={{ true: colors.violet }}
             onValueChange={(v) => setPrefs({ notifications: v })} />} />
@@ -53,13 +71,10 @@ export default function Settings() {
 
       <Text style={styles.groupLabel}>ABOUT TAJ LABS</Text>
       <GlassCard style={{ padding: spacing.md, gap: spacing.sm }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-          <Logo size={52} />
-          <View>
-            <Text style={type.heading}>TAJ LABS</Text>
-            <Text style={type.secondary}>Your Projects. One Ecosystem.</Text>
-            <Text style={type.secondary}>Version {version}</Text>
-          </View>
+        <View style={{ alignItems: 'center', gap: spacing.xs }}>
+          <LogoFull size={170} />
+          <Text style={type.secondary}>Your Projects. One Ecosystem.</Text>
+          <Text style={type.secondary}>Version {version}</Text>
         </View>
         <Text style={type.body}>
           Taj Labs is a personal developer ecosystem to discover, explore, download and
@@ -81,7 +96,7 @@ export default function Settings() {
     </Screen>
   );
 }
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   groupLabel: { ...type.label, marginTop: spacing.lg, marginBottom: spacing.sm },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.md,

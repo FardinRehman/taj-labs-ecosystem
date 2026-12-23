@@ -1,12 +1,15 @@
 import { router } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
-import { Logo, WaveBackground } from '../components/ui';
+import { LogoFull, WaveBackground } from '../components/ui';
 import { useStore } from '../store/AppStore';
-import { spacing, type } from '../theme/tokens';
+import { spacing, type Palette, type TypeScale } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeContext';
 
 /** Branded splash / entry gate. */
 export default function Splash() {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   const { ready, onboardingComplete } = useStore();
   const fade = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -23,11 +26,10 @@ export default function Splash() {
     <View style={styles.root}>
       <WaveBackground />
       <Animated.View style={{ opacity: fade, alignItems: 'center', gap: spacing.md }}>
-        <Logo size={104} />
-        <Text style={type.display}>TAJ LABS</Text>
+        <LogoFull size={230} />
         <Text style={type.secondary}>Your Projects. One Ecosystem.</Text>
       </Animated.View>
     </View>
   );
 }
-const styles = StyleSheet.create({ root: { flex: 1, alignItems: 'center', justifyContent: 'center' } });
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({ root: { flex: 1, alignItems: 'center', justifyContent: 'center' } });

@@ -4,7 +4,8 @@ import { Compass, Download, Heart, Home, UserRound } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radius, shadow } from '../../theme/tokens';
+import { radius, shadow, type Palette, type TypeScale } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 const icons: Record<string, typeof Home> = {
   index: Home, explore: Compass, downloads: Download, favorites: Heart, profile: UserRound,
@@ -14,10 +15,12 @@ const labels: Record<string, string> = {
 };
 
 function FloatingTabBar({ state, navigation }: any) {
+  const { colors, type, scheme } = useTheme();
+  const styles = makeStyles(colors, type);
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]}>
-      <BlurView intensity={42} tint="light" style={styles.bar}>
+      <BlurView intensity={55} tint={scheme === 'dark' ? 'dark' : 'light'} style={styles.bar}>
         {state.routes.map((route: any, i: number) => {
           const focused = state.index === i;
           const Icon = icons[route.name] ?? Home;
@@ -37,6 +40,8 @@ function FloatingTabBar({ state, navigation }: any) {
 }
 
 export default function TabsLayout() {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   return (
     <Tabs tabBar={(props) => <FloatingTabBar {...props} />}
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}>
@@ -48,11 +53,11 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   wrap: { position: 'absolute', left: 16, right: 16 },
   bar: {
     flexDirection: 'row', borderRadius: radius.xl, padding: 7, overflow: 'hidden',
-    backgroundColor: 'rgba(255,255,255,0.78)', borderWidth: 1,
+    backgroundColor: colors.glass, borderWidth: 1,
     borderColor: colors.glassBorder, ...shadow,
   },
   item: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: radius.lg, gap: 2 },

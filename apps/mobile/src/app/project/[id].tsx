@@ -15,12 +15,15 @@ import {
   Chip, EmptyState, GlassCard, Logo, ProjectArtwork, SectionHeader, formatDate,
 } from '../../components/ui';
 import { useStore } from '../../store/AppStore';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type Palette, type TypeScale } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 import type { ReleaseFile } from '../../types';
 
 const { width } = Dimensions.get('window');
 
 export default function ProjectDetails() {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   const { id } = useLocalSearchParams<{ id: string }>();
   const store = useStore();
   const { content } = store;
@@ -266,7 +269,7 @@ export default function ProjectDetails() {
     </Screen>
   );
 }
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   shot: { width: 170, height: 300, borderRadius: radius.lg, backgroundColor: colors.surfaceSecondary },
   shotPlaceholder: { alignItems: 'center', justifyContent: 'center', gap: spacing.md, backgroundColor: colors.lavender },
   linkRow: { padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },

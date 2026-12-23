@@ -8,9 +8,12 @@ import {
   SearchField, SectionHeader, SkeletonCard, formatDate,
 } from '../../components/ui';
 import { useStore } from '../../store/AppStore';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type Palette, type TypeScale } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 export default function Home() {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   const { content, loading, configured, prefs, recentlyViewed } = useStore();
   const [query, setQuery] = useState('');
   const projects = content.projects;
@@ -154,7 +157,7 @@ export default function Home() {
     </Screen>
   );
 }
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   brand: { fontSize: 20, fontWeight: '800', letterSpacing: 1.2, color: colors.text },
   iconBtn: {

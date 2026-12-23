@@ -3,7 +3,8 @@ import { ChevronLeft } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, spacing, type } from '../theme/tokens';
+import { spacing, type Palette, type TypeScale } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeContext';
 import { OfflineBanner, WaveBackground } from './ui';
 import { useStore } from '../store/AppStore';
 
@@ -11,6 +12,8 @@ export function Screen({ title, subtitle, back, children, tabPad = true }: {
   title?: string; subtitle?: string; back?: boolean;
   children: React.ReactNode; tabPad?: boolean;
 }) {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   const insets = useSafeAreaInsets();
   const { refresh, loading } = useStore();
   return (
@@ -43,7 +46,7 @@ export function Screen({ title, subtitle, back, children, tabPad = true }: {
     </View>
   );
 }
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.md },
   backBtn: {
     width: 40, height: 40, borderRadius: 20, backgroundColor: colors.glass,

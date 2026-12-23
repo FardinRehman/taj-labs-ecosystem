@@ -4,11 +4,14 @@ import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-nativ
 import { Screen } from '../components/Screen';
 import { EmptyState, GlassCard, ProjectCard } from '../components/ui';
 import { useStore } from '../store/AppStore';
-import { colors, radius, spacing, type } from '../theme/tokens';
+import { radius, spacing, type Palette, type TypeScale } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeContext';
 
 const suggestions = ['Useful Tools', 'Favorite Apps', 'Projects to Explore', 'Developer Utilities'];
 
 export default function Collections() {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   const store = useStore();
   const [name, setName] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
@@ -83,7 +86,7 @@ export default function Collections() {
     </Screen>
   );
 }
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   input: {
     flex: 1, height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.surface, paddingHorizontal: 14, color: colors.text, fontSize: 15,

@@ -5,10 +5,13 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/Screen';
 import { EmptyState, GlassCard } from '../../components/ui';
 import { useStore } from '../../store/AppStore';
-import { colors, radius, spacing, type } from '../../theme/tokens';
+import { radius, spacing, type Palette, type TypeScale } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 import type { DownloadRecord } from '../../types';
 
 export default function Downloads() {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   const { downloads, retryDownload, installDownload, removeDownload, content } = useStore();
   const [busy, setBusy] = useState('');
   const act = async (d: DownloadRecord, fn: () => Promise<void>) => {
@@ -111,7 +114,7 @@ export default function Downloads() {
     </Screen>
   );
 }
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   track: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceSecondary, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: colors.violet, borderRadius: 4 },
   installBtn: { backgroundColor: colors.violet, paddingHorizontal: 18, paddingVertical: 9, borderRadius: radius.pill },

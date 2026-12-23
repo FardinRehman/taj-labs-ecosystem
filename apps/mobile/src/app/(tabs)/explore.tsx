@@ -4,13 +4,16 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/Screen';
 import { Chip, EmptyState, ProjectCard, SearchField, SkeletonCard } from '../../components/ui';
 import { useStore } from '../../store/AppStore';
-import { colors, spacing, type } from '../../theme/tokens';
+import { spacing, type Palette, type TypeScale } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 import type { Platform } from '../../types';
 
 const platforms: Array<'All' | Platform> = ['All', 'Android', 'Windows', 'Web', 'Other'];
 const sorts = ['Recently updated', 'Name A–Z', 'Featured first'] as const;
 
 export default function Explore() {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   const { content, loading } = useStore();
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState('all');
@@ -97,7 +100,7 @@ export default function Explore() {
     </Screen>
   );
 }
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   resultRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginVertical: spacing.md },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },

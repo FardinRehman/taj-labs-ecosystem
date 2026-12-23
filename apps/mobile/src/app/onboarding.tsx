@@ -8,7 +8,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassCard, Logo, PrimaryButton, WaveBackground } from '../components/ui';
 import { useStore } from '../store/AppStore';
-import { colors, radius, spacing, type } from '../theme/tokens';
+import { radius, spacing, type Palette, type TypeScale } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeContext';
 
 const pages = [
   { icon: Compass, title: 'Discover Innovation', body: 'Explore software projects, tools and digital experiences developed under Taj Labs.' },
@@ -18,6 +19,8 @@ const pages = [
 const { width } = Dimensions.get('window');
 
 export default function Onboarding() {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   const { completeOnboarding } = useStore();
   const insets = useSafeAreaInsets();
   const [page, setPage] = useState(0);
@@ -58,7 +61,7 @@ export default function Onboarding() {
     </View>
   );
 }
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: spacing.lg },
   skip: { color: colors.violet, fontWeight: '700', fontSize: 15 },
   card: { padding: spacing.xl, alignItems: 'center', gap: spacing.md },

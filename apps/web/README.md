@@ -5,8 +5,13 @@
 One React app serving the whole web side of Fardin Rehman's TAJ LABS ecosystem:
 the public website, the Android APK download page, and the private Admin
 Control Center — all reading **one shared content model** with the mobile app.
-Light Apple-inspired liquid-glass identity: soft white/grey/lavender surfaces,
-blue-violet/periwinkle accent, FR monogram, floating glass navigation.
+Light Apple-inspired liquid-glass identity (matte/frosted blur): soft
+white/icy-blue surfaces, logo-blue accent (`#0B5ED7` / `#1296E8`), official
+TL logo, floating glass navigation. Light + dark themes everywhere (public
+site and admin): toggle in the header/admin topbar/login, persisted in
+localStorage (`taj-labs-theme`), system preference on first visit, applied
+before first paint by an inline script in `index.html`; dark is deep-navy
+matte glass with the logo on a frosted light chip.
 
 ## Routes
 
@@ -98,15 +103,15 @@ package content type + attachment disposition. Never commit a placeholder APK.
 
 ## Images
 
-Real frames from the TAJ LABS design films + brand assets, processed with
-Python/PIL (resize/compress) into `public/images/` — 21 files, ~860 KB total,
-each ≤ ~95 KB (mobile/admin concept screenshots labelled “preview” in the UI,
-screen boards, logo/app-icon/favicon, OG image). Primary mechanism is these
-static files.
+Official logo (`brand/taj-labs-logo.jpg`) and brand visuals composed from
+it with Python/PIL (`brand/generate_brand_assets.py`) into `public/images/`
+— 17 files, ~1785 KB total (logo mark + full lockup, app icon,
+favicon, splash, OG image, portrait/landscape brand panels). No demo or
+concept screenshots anywhere. Primary mechanism is these static files.
 
-For a UTF-8-only source snapshot (no binaries), key hero/screenshot images
+For a UTF-8-only source snapshot (no binaries), key logo/brand images
 also carry base64 data-URI fallbacks in `src/assets/fallbacks.ts`
-(~224 KB source), **lazy-loaded only if a static file fails to load**
+(~629 KB source), **lazy-loaded only if a static file fails to load**
 (`SmartImg` in `src/public/shared.tsx`), so the normal bundle stays lean
 (initial JS ≈ 422 KB / 131 KB gzip at last build). Registry:
 `src/assets/images.ts`. Phone frames are pure CSS.
@@ -148,7 +153,7 @@ vercel.json     SPA rewrites + APK/image headers
 
 - Only `published` projects/releases/announcements are public.
 - No invented projects, metrics, download counts or links; the only project
-  is TAJ LABS itself; concept screenshots are labelled preview.
+  is TAJ LABS itself; all imagery is the official logo / derived brand visuals.
 - Analytics counts only real locally-recorded events; clicks are never
   presented as completed downloads.
 - No credentials in code, env examples, logs or audit entries.

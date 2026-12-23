@@ -8,37 +8,70 @@ import {
   type StyleProp, type ViewStyle,
 } from 'react-native';
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Rect, Stop } from 'react-native-svg';
-import { colors, gradient, radius, shadow, spacing, type } from '../theme/tokens';
+import { gradient, radius, shadow, spacing, type Palette, type TypeScale } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeContext';
 import type { Project } from '../types';
 import { useStore } from '../store/AppStore';
 
-/** Original FR-inspired geometric monogram: shared stem, F bars, R bowl + leg. */
+/** Official TAJ LABS logo (brand/taj-labs-logo.jpg): blue TL monogram with
+ * Taj dome silhouette and orbit swoosh. Mark only — headers and small slots. */
 export function Logo({ size = 40 }: { size?: number }) {
-  return (
-    <LinearGradient colors={[...gradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-      style={{ width: size, height: size, borderRadius: size * 0.28, alignItems: 'center', justifyContent: 'center', ...shadow }}>
-      <Svg width={size * 0.72} height={size * 0.72} viewBox="0 0 100 100">
-        <Path d="M32 14 V86 M32 14 H62 M32 46 H56 M62 14 a16 16 0 0 1 0 32 M52 46 L76 86"
-          stroke="#fff" strokeWidth={11} strokeLinecap="round" fill="none" />
-      </Svg>
-    </LinearGradient>
+  const { scheme } = useTheme();
+  const img = (
+    <Image
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      source={require('../../assets/logo-mark.png')}
+      style={{ width: size, height: size }}
+      resizeMode="contain"
+      accessibilityLabel="TAJ LABS logo"
+    />
   );
+  // On dark, the undistorted mark sits on a frosted light chip (its origin
+  // is a white background) so the deep-navy parts stay legible.
+  return scheme === 'dark' ? (
+    <View style={{
+      backgroundColor: 'rgba(255,255,255,0.96)', borderRadius: size * 0.26,
+      padding: Math.max(2, size * 0.05), ...shadow,
+    }}>{img}</View>
+  ) : img;
+}
+
+/** Full lockup (mark + TAJ LABS + BUILD • EXPLORE • INNOVATE) — splash/about. */
+export function LogoFull({ size = 180 }: { size?: number }) {
+  const { scheme } = useTheme();
+  const img = (
+    <Image
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      source={require('../../assets/logo-full.png')}
+      style={{ width: size, height: size }}
+      resizeMode="contain"
+      accessibilityLabel="TAJ LABS — Build, Explore, Innovate"
+    />
+  );
+  return scheme === 'dark' ? (
+    <View style={{
+      backgroundColor: 'rgba(255,255,255,0.97)', borderRadius: size * 0.14,
+      padding: size * 0.05, ...shadow,
+    }}>{img}</View>
+  ) : img;
 }
 
 export function WaveBackground() {
+  const { scheme } = useTheme();
+  const dark = scheme === 'dark';
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <Svg width="100%" height="100%" viewBox="0 0 400 800" preserveAspectRatio="none">
         <Defs>
           <SvgGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor="#F7F8FA" /><Stop offset="0.55" stopColor="#EEF0FF" />
-            <Stop offset="1" stopColor="#E3F0FF" />
+            <Stop offset="0" stopColor={dark ? '#0A1C33' : '#F7F8FA'} /><Stop offset="0.55" stopColor={dark ? '#071426' : '#EAF3FF'} />
+            <Stop offset="1" stopColor={dark ? '#050F1F' : '#E3F0FF'} />
           </SvgGradient>
         </Defs>
         <Rect width="400" height="800" fill="url(#bg)" />
-        <Path d="M0 120 C120 60 260 190 400 110 L400 0 L0 0 Z" fill="#E9E7FF" opacity={0.75} />
-        <Path d="M0 640 C130 560 270 720 400 620 L400 800 L0 800 Z" fill="#DCEBFF" opacity={0.8} />
-        <Path d="M0 720 C140 650 280 790 400 700 L400 800 L0 800 Z" fill="#E9E7FF" opacity={0.65} />
+        <Path d="M0 120 C120 60 260 190 400 110 L400 0 L0 0 Z" fill={dark ? '#0E2C52' : '#E3F0FF'} opacity={0.75} />
+        <Path d="M0 640 C130 560 270 720 400 620 L400 800 L0 800 Z" fill={dark ? '#12325C' : '#DCEBFF'} opacity={0.8} />
+        <Path d="M0 720 C140 650 280 790 400 700 L400 800 L0 800 Z" fill={dark ? '#0B2447' : '#E3F0FF'} opacity={0.65} />
       </Svg>
     </View>
   );
@@ -47,8 +80,10 @@ export function WaveBackground() {
 export function GlassCard({ children, style, onPress }: {
   children: React.ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void;
 }) {
+  const { colors, type, scheme } = useTheme();
+  const styles = makeStyles(colors, type);
   const inner = (
-    <BlurView intensity={28} tint="light" style={[styles.glass, style]}>{children}</BlurView>
+    <BlurView intensity={55} tint={scheme === 'dark' ? 'dark' : 'light'} style={[styles.glass, style]}>{children}</BlurView>
   );
   return onPress
     ? <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>{inner}</Pressable>
@@ -58,8 +93,10 @@ export function GlassCard({ children, style, onPress }: {
 export function SearchField({ value, onChangeText, placeholder = 'Discover projects, tools and more…', onFocus }: {
   value: string; onChangeText: (v: string) => void; placeholder?: string; onFocus?: () => void;
 }) {
+  const { colors, type, scheme } = useTheme();
+  const styles = makeStyles(colors, type);
   return (
-    <BlurView intensity={30} tint="light" style={styles.search}>
+    <BlurView intensity={60} tint={scheme === 'dark' ? 'dark' : 'light'} style={styles.search}>
       <Search size={19} color={colors.textSecondary} />
       <TextInput value={value} onChangeText={onChangeText} onFocus={onFocus}
         placeholder={placeholder} placeholderTextColor={colors.textSecondary}
@@ -69,6 +106,8 @@ export function SearchField({ value, onChangeText, placeholder = 'Discover proje
 }
 
 export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress?: () => void }) {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   return (
     <Pressable onPress={onPress} accessibilityRole="button"
       style={[styles.chip, active && styles.chipActive]}>
@@ -80,6 +119,8 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
 export function SectionHeader({ title, actionLabel, onAction }: {
   title: string; actionLabel?: string; onAction?: () => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   return (
     <View style={styles.sectionHeader}>
       <Text style={type.heading}>{title}</Text>
@@ -93,6 +134,8 @@ export function SectionHeader({ title, actionLabel, onAction }: {
 export function EmptyState({ title, message, actionLabel, onAction }: {
   title: string; message: string; actionLabel?: string; onAction?: () => void;
 }) {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   return (
     <GlassCard style={styles.empty}>
       <Logo size={52} />
@@ -108,6 +151,8 @@ export function EmptyState({ title, message, actionLabel, onAction }: {
 }
 
 export function SkeletonCard() {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   return (
     <GlassCard style={{ padding: spacing.md, gap: 10 }}>
       <View style={[styles.skel, { width: '45%' }]} />
@@ -118,13 +163,15 @@ export function SkeletonCard() {
 }
 
 export function ProjectArtwork({ project, height = 120 }: { project: Project; height?: number }) {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   if (project.thumbnailUrl || project.logoUrl) {
     return <Image source={{ uri: project.thumbnailUrl || project.logoUrl }}
       style={{ height, borderRadius: radius.md, backgroundColor: colors.surfaceSecondary }}
       resizeMode="cover" accessibilityLabel={`${project.name} artwork`} />;
   }
   return (
-    <LinearGradient colors={['#E9E7FF', '#DCEBFF', '#F0F2F5']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+    <LinearGradient colors={[colors.lavender, colors.icy, colors.surfaceSecondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
       style={{ height, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' }}>
       <Logo size={54} />
     </LinearGradient>
@@ -132,6 +179,8 @@ export function ProjectArtwork({ project, height = 120 }: { project: Project; he
 }
 
 export function ProjectCard({ project, wide }: { project: Project; wide?: boolean }) {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   const { content, isFavorite, toggleFavorite } = useStore();
   const category = content.categories.find((c) => c.id === project.categoryId)?.name;
   return (
@@ -162,6 +211,8 @@ export function ProjectCard({ project, wide }: { project: Project; wide?: boolea
 export function PrimaryButton({ label, onPress, disabled, loading }: {
   label: string; onPress: () => void; disabled?: boolean; loading?: boolean;
 }) {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   return (
     <Pressable onPress={onPress} disabled={disabled || loading} accessibilityRole="button"
       style={({ pressed }) => ({ opacity: disabled ? 0.45 : pressed ? 0.88 : 1 })}>
@@ -174,6 +225,8 @@ export function PrimaryButton({ label, onPress, disabled, loading }: {
 }
 
 export function OfflineBanner() {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   const { offline, error, refresh } = useStore();
   if (!offline && !error) return null;
   return (
@@ -191,7 +244,7 @@ export const formatDate = (iso: string) => {
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 };
 
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   glass: {
     backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.glassBorder,
     borderRadius: radius.lg, overflow: 'hidden', ...shadow,

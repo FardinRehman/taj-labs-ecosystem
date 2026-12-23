@@ -4,9 +4,11 @@ import { Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Chip, EmptyState, GlassCard, formatDate } from '../components/ui';
 import { useStore } from '../store/AppStore';
-import { spacing, type } from '../theme/tokens';
+import { spacing } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeContext';
 
 export default function Releases() {
+  const { colors, type } = useTheme();
   const { content } = useStore();
   const releases = [...content.releases]
     .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));

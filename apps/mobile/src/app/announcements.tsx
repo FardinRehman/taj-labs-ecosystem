@@ -4,9 +4,11 @@ import { Image, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Chip, EmptyState, GlassCard, formatDate } from '../components/ui';
 import { useStore } from '../store/AppStore';
-import { radius, spacing, type } from '../theme/tokens';
+import { radius, spacing } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeContext';
 
 export default function Announcements() {
+  const { colors, type } = useTheme();
   const { content } = useStore();
   const items = [...content.announcements]
     .sort((a, b) => b.publicationDate.localeCompare(a.publicationDate));

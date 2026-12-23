@@ -47,4 +47,8 @@ export interface DownloadRecord {
   downloadUrl: string; localUri: string; status: DownloadStatus;
   progress: number; error: string; createdAt: string;
 }
-export interface Preferences { notifications: boolean; previewContent: boolean; }
+export interface Preferences {
+  notifications: boolean; previewContent: boolean;
+  /** Appearance: follow system, or forced light/dark. */
+  theme?: 'system' | 'light' | 'dark';
+}

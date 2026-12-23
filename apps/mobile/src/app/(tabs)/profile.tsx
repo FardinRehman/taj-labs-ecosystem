@@ -1,15 +1,18 @@
 import { router } from 'expo-router';
 import {
-  Bell, ChevronRight, FolderHeart, Heart, Info, Megaphone, MessageSquarePlus, Settings,
+  Bell, ChevronRight, FolderHeart, Heart, Info, Megaphone, MessageSquarePlus, Moon, Settings, Sun,
 } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/Screen';
 import { GlassCard, Logo } from '../../components/ui';
 import { useStore } from '../../store/AppStore';
-import { colors, spacing, type } from '../../theme/tokens';
+import { spacing, type Palette, type TypeScale } from '../../theme/tokens';
+import { useTheme } from '../../theme/ThemeContext';
 
 export default function Profile() {
+  const { colors, type, scheme, setPreference } = useTheme();
+  const styles = makeStyles(colors, type);
   const { favorites, collections, downloads } = useStore();
   const rows = [
     { icon: Heart, label: 'Favorites', detail: `${favorites.length} saved`, route: '/(tabs)/favorites' },
@@ -29,6 +32,22 @@ export default function Profile() {
         <Text style={type.secondary}>
           {favorites.length} favorites · {collections.length} collections · {downloads.length} downloads
         </Text>
+        <Pressable
+          onPress={() => setPreference(scheme === 'dark' ? 'light' : 'dark')}
+          accessibilityRole="button"
+          accessibilityLabel={`Switch to ${scheme === 'dark' ? 'light' : 'dark'} theme`}
+          style={{
+            flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8,
+            paddingHorizontal: 16, paddingVertical: 10, borderRadius: 999,
+            backgroundColor: colors.lavender,
+          }}>
+          {scheme === 'dark'
+            ? <Sun size={17} color={colors.violet} />
+            : <Moon size={17} color={colors.violet} />}
+          <Text style={{ color: colors.violet, fontWeight: '700', fontSize: 13 }}>
+            {scheme === 'dark' ? 'Light theme' : 'Dark theme'}
+          </Text>
+        </Pressable>
       </GlassCard>
       <View style={{ gap: spacing.sm, marginTop: spacing.lg }}>
         {rows.map((r) => (
@@ -45,7 +64,7 @@ export default function Profile() {
     </Screen>
   );
 }
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   hero: { padding: spacing.lg, alignItems: 'center', gap: 6 },
   row: { padding: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   iconWrap: {

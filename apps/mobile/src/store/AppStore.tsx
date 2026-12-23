@@ -60,7 +60,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [recentlyViewed, setRecentlyViewed] = useState<string[]>([]);
   const [downloads, setDownloads] = useState<DownloadRecord[]>([]);
-  const [prefs, setPrefsState] = useState<Preferences>({ notifications: true, previewContent: false });
+  const [prefs, setPrefsState] = useState<Preferences>({ notifications: true, previewContent: false, theme: 'system' });
   const prefsRef = useRef(prefs); prefsRef.current = prefs;
 
   const persist = (key: string, value: unknown) =>
@@ -94,7 +94,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setDownloads(parse<DownloadRecord[]>(KEYS.downloads, []).map((d) =>
           d.status === 'downloading' || d.status === 'queued'
             ? { ...d, status: 'failed' as const, error: 'Interrupted. Tap retry to download again.' } : d));
-        const p = parse<Preferences>(KEYS.prefs, { notifications: true, previewContent: false });
+        const p = parse<Preferences>(KEYS.prefs, { notifications: true, previewContent: false, theme: 'system' });
         setPrefsState(p); prefsRef.current = p;
         if (p.previewContent) setContent(previewContent);
         else {

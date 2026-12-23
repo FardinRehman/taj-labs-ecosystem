@@ -3,13 +3,16 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Chip, GlassCard, PrimaryButton } from '../components/ui';
 import { useStore } from '../store/AppStore';
-import { colors, radius, spacing, type } from '../theme/tokens';
+import { radius, spacing, type Palette, type TypeScale } from '../theme/tokens';
+import { useTheme } from '../theme/ThemeContext';
 import type { FeedbackCategory } from '../types';
 
 const categories: FeedbackCategory[] = ['General Feedback', 'Bug Report', 'Feature Request', 'Other'];
 const emailOk = (e: string) => !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
 export default function Feedback() {
+  const { colors, type } = useTheme();
+  const styles = makeStyles(colors, type);
   const { sendFeedback, sendSuggestion, configured } = useStore();
   const [mode, setMode] = useState<'feedback' | 'suggestion'>('feedback');
   const [category, setCategory] = useState<FeedbackCategory>('General Feedback');
@@ -77,7 +80,7 @@ export default function Feedback() {
     </Screen>
   );
 }
-const styles = StyleSheet.create({
+const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   input: {
     minHeight: 50, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border,
     backgroundColor: colors.surface, paddingHorizontal: 14, paddingVertical: 12,
