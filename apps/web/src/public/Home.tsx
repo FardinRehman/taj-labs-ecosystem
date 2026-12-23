@@ -56,7 +56,7 @@ export function Home() {
           className="pointer-events-none absolute inset-0 opacity-70"
           style={{
             background:
-              'radial-gradient(720px 420px at 82% 8%, rgba(130,146,255,0.35), transparent 60%), radial-gradient(640px 420px at 8% 30%, rgba(128,88,239,0.22), transparent 60%)',
+              'radial-gradient(720px 420px at 82% 8%, rgba(18, 150, 232,0.35), transparent 60%), radial-gradient(640px 420px at 8% 30%, rgba(11, 94, 215,0.22), transparent 60%)',
           }}
         />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
@@ -105,15 +105,15 @@ export function Home() {
               transition={{ duration: 0.55, delay: 0.1 }}
               className="z-0 -mr-10 hidden w-44 sm:block lg:w-52"
             >
-              <PhoneFrame image={images.mobileExplore} />
+              <PhoneFrame image={images.brandExplore} />
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 26 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55 }}
-              className="taj-float z-10 w-56 sm:w-64 lg:w-72"
+              className="taj-float z-10 w-48 min-[420px]:w-56 sm:w-64 lg:w-72"
             >
-              <PhoneFrame image={images.mobileHome} eager />
+              <PhoneFrame image={images.brandHome} eager />
             </motion.div>
             <motion.div
               initial={{ opacity: 0, y: 26, rotate: 5 }}
@@ -121,12 +121,12 @@ export function Home() {
               transition={{ duration: 0.55, delay: 0.2 }}
               className="z-0 -ml-10 hidden w-44 sm:block lg:w-52"
             >
-              <PhoneFrame image={images.mobileDetails} />
+              <PhoneFrame image={images.brandProject} />
             </motion.div>
           </div>
         </div>
         <p className="relative mt-8 text-center">
-          <PreviewBadge>App screens are concept screenshots from the TAJ LABS design film — preview</PreviewBadge>
+          <PreviewBadge>TAJ LABS — Build • Explore • Innovate</PreviewBadge>
         </p>
       </section>
 
@@ -136,12 +136,12 @@ export function Home() {
           <SectionHeading
             eyebrow="The ecosystem"
             title="Everything connected, nothing duplicated"
-            body="A light liquid-glass identity across mobile, web and admin — soft white and lavender surfaces, periwinkle–violet accents, and the FR monogram throughout."
+            body="A light liquid-glass identity across mobile, web and admin — soft white and icy-blue surfaces, logo-blue accents, and the official TL mark throughout."
           />
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {FEATURES.map((f) => (
               <div key={f.title} className="glass rounded-[1.75rem] p-6">
-                <span className="taj-gradient mb-4 flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-[0_10px_22px_rgba(128,88,239,0.35)]">
+                <span className="taj-gradient mb-4 flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-[0_10px_22px_rgba(11, 94, 215,0.35)]">
                   <f.icon size={20} />
                 </span>
                 <h3 className="font-semibold text-taj-ink">{f.title}</h3>
@@ -164,7 +164,7 @@ export function Home() {
             {published.map((p) => (
               <article key={p.id} className="glass overflow-hidden rounded-[2rem]">
                 <div className="relative">
-                  <SmartImg image={images.mobileSplash} className="h-56 w-full object-cover object-top" />
+                  <SmartImg image={images.brandEcosystem} className="h-56 w-full object-cover object-top" />
                   <span className="glass-soft absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-semibold text-taj-violet">
                     v{p.latestVersion} · {p.supportedPlatforms.join(' · ')}
                   </span>
@@ -178,7 +178,7 @@ export function Home() {
                   <div className="mt-5 flex flex-wrap gap-3">
                     <Link
                       to={`/project/${p.slug}`}
-                      className="taj-gradient inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(128,88,239,0.35)] hover:brightness-105"
+                      className="taj-gradient inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(11, 94, 215,0.35)] hover:brightness-105"
                     >
                       View project <ArrowRight size={15} />
                     </Link>
@@ -224,19 +224,19 @@ export function Home() {
                 icon: LayoutDashboard,
                 title: '1 · Admin Control Center',
                 body: 'Projects, releases, media, categories, technologies, announcements and feedback are managed in one dashboard.',
-                image: images.adminDashboard,
+                image: images.brandAdmin,
               },
               {
                 icon: MonitorSmartphone,
                 title: '2 · Shared content',
                 body: 'Published records form the single source of truth — exported/imported as JSON today, live-synced via Appwrite once configured.',
-                image: images.adminProjects,
+                image: images.brandSync,
               },
               {
                 icon: ShieldCheck,
                 title: '3 · App & website',
                 body: 'Visitors and the Android app only ever see published content. Drafts stay private; downloads link to real files only.',
-                image: images.mobileDownloads,
+                image: images.brandDownloads,
               },
             ].map((step) => (
               <div key={step.title} className="glass overflow-hidden rounded-[1.75rem]">
@@ -251,20 +251,20 @@ export function Home() {
             ))}
           </div>
           <p className="mt-5 text-center">
-            <PreviewBadge>Admin screens are concept screenshots — preview</PreviewBadge>
+            <PreviewBadge>Manage once. Publish everywhere.</PreviewBadge>
           </p>
         </div>
       </section>
 
       {/* Download CTA */}
       <section className="px-4 py-14">
-        <div className="glass relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] px-6 py-12 sm:px-12">
+        <div className="glass relative mx-auto max-w-6xl overflow-hidden rounded-[2.5rem] px-5 py-10 sm:px-12 sm:py-12">
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'radial-gradient(560px 320px at 88% 0%, rgba(130,146,255,0.4), transparent 60%), radial-gradient(480px 300px at 0% 110%, rgba(128,88,239,0.28), transparent 60%)',
+                'radial-gradient(560px 320px at 88% 0%, rgba(18, 150, 232,0.4), transparent 60%), radial-gradient(480px 300px at 0% 110%, rgba(11, 94, 215,0.28), transparent 60%)',
             }}
           />
           <div className="relative grid items-center gap-10 lg:grid-cols-[1fr_auto]">
@@ -287,8 +287,8 @@ export function Home() {
                 <ApkStatusNote />
               </div>
             </div>
-            <div className="taj-float mx-auto w-44 sm:w-52">
-              <PhoneFrame image={images.mobileDownloads} />
+            <div className="taj-float mx-auto w-40 min-[420px]:w-44 sm:w-52">
+              <PhoneFrame image={images.brandDownloads} />
             </div>
           </div>
         </div>

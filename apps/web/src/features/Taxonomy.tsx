@@ -95,7 +95,7 @@ export function Categories() {
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={editing.visible}
                 onChange={(e) => setEditing({ ...editing, visible: e.target.checked })}
-                className="h-4 w-4 accent-[#8058ef]" />
+                className="h-4 w-4 accent-[#0b5ed7]" />
               Visible in the app and website
             </label>
             {error && <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-600">{error}</p>}

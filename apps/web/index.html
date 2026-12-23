@@ -2,13 +2,36 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>TAJ LABS — Your Projects. One Ecosystem.</title>
     <meta
       name="description"
       content="TAJ LABS is Fardin Rehman's personal developer ecosystem: discover, explore, download and follow his software projects — Android app, public website and Admin Control Center sharing one content model. Manage once. Publish everywhere."
     />
-    <meta name="theme-color" content="#e9e7ff" />
+    <meta name="theme-color" content="#e3f0ff" />
+    <script>
+      // Apply persisted theme (or system preference) before first paint.
+      (function () {
+        try {
+          var stored = localStorage.getItem('taj-labs-theme');
+          var theme =
+            stored === 'dark' || stored === 'light'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          if (theme === 'dark') {
+            document
+              .querySelector('meta[name="theme-color"]')
+              .setAttribute('content', '#071426');
+          }
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <link rel="icon" type="image/png" href="/images/favicon.png" />
     <link rel="apple-touch-icon" href="/images/app-icon.png" />
     <meta property="og:type" content="website" />

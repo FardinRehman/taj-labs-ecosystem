@@ -45,7 +45,7 @@ export function DownloadPage() {
           className="pointer-events-none absolute inset-0 opacity-70"
           style={{
             background:
-              'radial-gradient(680px 400px at 85% 0%, rgba(130,146,255,0.35), transparent 60%), radial-gradient(560px 380px at 5% 45%, rgba(128,88,239,0.2), transparent 60%)',
+              'radial-gradient(680px 400px at 85% 0%, rgba(18, 150, 232,0.35), transparent 60%), radial-gradient(560px 380px at 5% 45%, rgba(11, 94, 215,0.2), transparent 60%)',
           }}
         />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
@@ -64,7 +64,7 @@ export function DownloadPage() {
 
             <div className="glass mt-7 max-w-xl rounded-[1.75rem] p-6">
               <div className="flex items-center gap-4">
-                <SmartImg image={images.appIcon} className="h-14 w-14 rounded-[1rem] shadow-[0_12px_26px_rgba(100,116,220,0.3)]" />
+                <SmartImg image={images.appIcon} className="h-14 w-14 rounded-[1rem] shadow-[0_12px_26px_rgba(11, 94, 215,0.3)]" />
                 <div>
                   <p className="font-bold text-taj-ink">TAJ LABS {APK_VERSION}</p>
                   <p className="text-sm text-taj-muted">
@@ -114,18 +114,18 @@ export function DownloadPage() {
 
           <div className="relative mx-auto flex w-full max-w-md items-end justify-center">
             <div className="z-0 -mr-8 hidden w-40 rotate-[-5deg] sm:block">
-              <PhoneFrame image={images.mobileExplore} />
+              <PhoneFrame image={images.brandExplore} />
             </div>
-            <div className="taj-float z-10 w-56 sm:w-64">
-              <PhoneFrame image={images.mobileDownloads} eager />
+            <div className="taj-float z-10 w-48 min-[420px]:w-56 sm:w-64">
+              <PhoneFrame image={images.brandDownloads} eager />
             </div>
             <div className="z-0 -ml-8 hidden w-40 rotate-[5deg] sm:block">
-              <PhoneFrame image={images.mobileHome} />
+              <PhoneFrame image={images.brandHome} />
             </div>
           </div>
         </div>
         <p className="relative mt-8 text-center">
-          <PreviewBadge>Concept screenshots from the TAJ LABS design film — preview</PreviewBadge>
+          <PreviewBadge>TAJ LABS — Build • Explore • Innovate</PreviewBadge>
         </p>
       </section>
 
@@ -150,7 +150,7 @@ export function DownloadPage() {
           <ol className="mt-10 space-y-4">
             {STEPS.map((step, i) => (
               <li key={step.title} className="glass flex gap-4 rounded-[1.75rem] p-6">
-                <span className="taj-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white shadow-[0_8px_20px_rgba(128,88,239,0.35)]">
+                <span className="taj-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white shadow-[0_8px_20px_rgba(11, 94, 215,0.35)]">
                   {i + 1}
                 </span>
                 <div>

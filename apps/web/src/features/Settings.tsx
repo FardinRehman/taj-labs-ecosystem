@@ -164,7 +164,7 @@ export function Settings({
                 Brand accent
               </span>
               <div className="flex gap-2" aria-label="Brand accent colours">
-                {['#648BFF', '#8292FF', '#8058EF', '#E9E7FF'].map((c) => (
+                {['#1296e8', '#0b5ed7', '#073b7a', '#e3f0ff'].map((c) => (
                   <span key={c} title={c} className="h-7 w-7 rounded-full border border-white shadow"
                     style={{ background: c }} />
                 ))}

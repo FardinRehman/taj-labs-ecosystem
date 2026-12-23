@@ -89,7 +89,7 @@ export function Analytics() {
         }
       />
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3">
         {[
           { label: 'Project views', value: views },
           { label: 'Download link clicks', value: clicks },
@@ -115,12 +115,12 @@ export function Analytics() {
           <svg viewBox="0 0 560 160" className="w-full" role="img" aria-label="Downloads over time chart">
             <defs>
               <linearGradient id="taj-area" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#8292FF" stopOpacity="0.55" />
-                <stop offset="1" stopColor="#8058EF" stopOpacity="0.05" />
+                <stop offset="0" stopColor="#1296e8" stopOpacity="0.55" />
+                <stop offset="1" stopColor="#1296e8" stopOpacity="0.05" />
               </linearGradient>
             </defs>
             <polygon points={`0,160 ${points} 560,160`} fill="url(#taj-area)" />
-            <polyline points={points} fill="none" stroke="#8058EF" strokeWidth="2.5" strokeLinejoin="round" />
+            <polyline points={points} fill="none" stroke="#1296e8" strokeWidth="2.5" strokeLinejoin="round" />
           </svg>
         </Card>
       )}

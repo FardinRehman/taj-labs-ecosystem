@@ -123,7 +123,7 @@ export function Media() {
       ) : filtered.length === 0 ? (
         <EmptyState title="No matches" body="No media matches that search and filter." />
       ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {filtered.map((m) => (
             <Card key={m.id} className="group !p-3">
               <img src={m.url} alt={m.fileName} className="h-36 w-full rounded-2xl object-cover" />
@@ -133,7 +133,7 @@ export function Media() {
               </div>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <select
-                  className="field !w-auto !px-2 !py-1 text-xs"
+                  className="field !w-auto max-w-full !px-2 !py-1 text-xs"
                   value={m.projectId}
                   aria-label="Associated project"
                   onChange={(e) =>

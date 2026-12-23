@@ -36,7 +36,7 @@ export function ProjectsPage() {
         />
 
         <div className="glass-soft mx-auto mt-9 flex max-w-3xl flex-wrap items-center gap-2 rounded-full p-2">
-          <div className="relative min-w-48 flex-1">
+          <div className="relative min-w-0 flex-1 basis-48">
             <Search size={16} className="absolute top-1/2 left-3.5 -translate-y-1/2 text-taj-muted" />
             <input
               className="field !rounded-full !border-0 !bg-white/80 pl-10"
@@ -83,7 +83,7 @@ export function ProjectsPage() {
               return (
                 <article key={p.id} className="glass flex flex-col overflow-hidden rounded-[2rem]">
                   <div className="relative">
-                    <SmartImg image={images.mobileHome} className="h-52 w-full object-cover object-top" />
+                    <SmartImg image={images.brandEcosystem} className="h-52 w-full object-cover" />
                     {p.featured && (
                       <span className="taj-gradient absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-semibold text-white shadow">
                         Featured
@@ -108,7 +108,7 @@ export function ProjectsPage() {
                     </p>
                     <Link
                       to={`/project/${p.slug}`}
-                      className="taj-gradient mt-4 inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(128,88,239,0.35)] hover:brightness-105"
+                      className="taj-gradient mt-4 inline-flex items-center justify-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(11, 94, 215,0.35)] hover:brightness-105"
                     >
                       View project <ArrowRight size={15} />
                     </Link>
@@ -155,8 +155,8 @@ export function ProjectPage({ slug }: { slug: string }) {
     .filter((r) => r.projectId === project.id && r.published)
     .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
   const gallery = [
-    images.mobileHome, images.mobileExplore, images.mobileDetails,
-    images.mobileDownloads, images.mobileFavorites, images.mobileProfile,
+    images.brandHome, images.brandExplore, images.brandProject,
+    images.brandDownloads, images.brandFavorites, images.brandProfile,
   ];
 
   return (
@@ -167,7 +167,7 @@ export function ProjectPage({ slug }: { slug: string }) {
           className="pointer-events-none absolute inset-0 opacity-70"
           style={{
             background:
-              'radial-gradient(680px 400px at 85% 0%, rgba(130,146,255,0.35), transparent 60%), radial-gradient(560px 380px at 5% 40%, rgba(128,88,239,0.2), transparent 60%)',
+              'radial-gradient(680px 400px at 85% 0%, rgba(18, 150, 232,0.35), transparent 60%), radial-gradient(560px 380px at 5% 40%, rgba(11, 94, 215,0.2), transparent 60%)',
           }}
         />
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
@@ -176,7 +176,7 @@ export function ProjectPage({ slug }: { slug: string }) {
               <ArrowLeft size={15} /> All projects
             </Link>
             <div className="mt-5 flex items-center gap-4">
-              <SmartImg image={images.appIcon} className="h-16 w-16 rounded-[1.1rem] shadow-[0_14px_30px_rgba(100,116,220,0.3)]" />
+              <SmartImg image={images.appIcon} className="h-16 w-16 rounded-[1.1rem] shadow-[0_14px_30px_rgba(11, 94, 215,0.3)]" />
               <div>
                 <h1 className="text-4xl font-bold tracking-tight text-taj-ink">{project.name}</h1>
                 <p className="font-medium text-taj-violet">{project.shortDescription}</p>
@@ -185,7 +185,7 @@ export function ProjectPage({ slug }: { slug: string }) {
             <p className="mt-5 leading-relaxed text-taj-muted">{project.fullDescription}</p>
             <div className="mt-5 flex flex-wrap gap-1.5">
               {[...cats, ...techs].map((name) => (
-                <span key={name} className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-taj-violet ring-1 ring-[#8292ff]/25">
+                <span key={name} className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-taj-violet ring-1 ring-[#0b5ed7]/25">
                   {name}
                 </span>
               ))}
@@ -208,13 +208,13 @@ export function ProjectPage({ slug }: { slug: string }) {
           </div>
           <div className="relative mx-auto flex w-full max-w-md items-end justify-center">
             <div className="z-0 -mr-8 hidden w-40 rotate-[-5deg] sm:block">
-              <PhoneFrame image={images.mobileSplash} />
+              <PhoneFrame image={images.brandSplash} />
             </div>
-            <div className="taj-float z-10 w-56 sm:w-64">
-              <PhoneFrame image={images.mobileHome} eager />
+            <div className="taj-float z-10 w-48 min-[420px]:w-56 sm:w-64">
+              <PhoneFrame image={images.brandHome} eager />
             </div>
             <div className="z-0 -ml-8 hidden w-40 rotate-[5deg] sm:block">
-              <PhoneFrame image={images.mobileDetails} />
+              <PhoneFrame image={images.brandProject} />
             </div>
           </div>
         </div>
@@ -223,7 +223,7 @@ export function ProjectPage({ slug }: { slug: string }) {
       <section className="px-4 py-12">
         <div className="mx-auto max-w-6xl">
           <SectionHeading eyebrow="Features" title={`Inside ${project.name}`} />
-          <div className="glass mx-auto mt-9 max-w-3xl rounded-[2rem] p-7">
+          <div className="glass mx-auto mt-9 max-w-3xl rounded-[2rem] p-5 sm:p-7">
             <ul className="space-y-3.5">
               {features.map((f) => (
                 <li key={f} className="flex gap-3 text-[15px] leading-relaxed text-taj-ink">
@@ -246,17 +246,17 @@ export function ProjectPage({ slug }: { slug: string }) {
       <section className="px-4 py-12">
         <div className="mx-auto max-w-6xl">
           <SectionHeading
-            eyebrow="Screenshots"
-            title="A look at the app"
-            body="Floating liquid-glass navigation — Home, Explore, Downloads, Favorites and Profile — over soft lavender surfaces."
+            eyebrow="Inside the app"
+            title="Home, Explore, Downloads, Favorites, Profile"
+            body="Floating liquid-glass navigation over soft icy-blue surfaces, carrying the official TAJ LABS TL mark throughout."
           />
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
             {gallery.map((image) => (
               <PhoneFrame key={image.src} image={image} />
             ))}
           </div>
           <p className="mt-5 text-center">
-            <PreviewBadge>Concept screenshots from the TAJ LABS design film — preview</PreviewBadge>
+            <PreviewBadge>TAJ LABS — Build • Explore • Innovate</PreviewBadge>
           </p>
         </div>
       </section>

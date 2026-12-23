@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Download, Menu, ShieldCheck, X } from 'lucide-react';
 import { Link, useRouter } from '../app/router';
 import { LogoMark } from '../components/Logo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { seedContent } from '../data/content';
 
 const NAV = [
@@ -20,12 +21,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <div className="taj-atmosphere min-h-screen">
       {/* Floating glass navigation */}
-      <header className="sticky top-3 z-40 px-3 sm:px-5">
-        <div className="glass mx-auto flex max-w-6xl items-center gap-3 rounded-full py-2 pr-2 pl-4">
+      <header className="sticky top-3 z-40 px-3 pt-[env(safe-area-inset-top)] sm:px-5">
+        <div className="glass mx-auto flex max-w-6xl items-center gap-2 rounded-full py-2 pr-2 pl-3 sm:gap-3 sm:pl-4">
           <Link to="/" className="flex items-center gap-2.5" aria-label="TAJ LABS home">
-            <LogoMark size={32} />
+            <LogoMark size={40} />
             <span className="leading-tight">
-              <span className="block text-sm font-bold tracking-[0.18em] text-taj-ink">TAJ LABS</span>
+              <span className="block text-sm font-bold tracking-[0.14em] whitespace-nowrap text-taj-ink sm:tracking-[0.18em]">TAJ LABS</span>
               <span className="hidden text-[10px] font-medium tracking-wide text-taj-muted sm:block">
                 Your Projects. One Ecosystem.
               </span>
@@ -39,7 +40,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 to={item.to}
                 className={`rounded-full px-4 py-2 text-sm font-medium transition ${
                   isActive(item.to)
-                    ? 'taj-gradient text-white shadow-[0_8px_20px_rgba(128,88,239,0.35)]'
+                    ? 'taj-gradient text-white shadow-[0_8px_20px_rgba(11, 94, 215,0.35)]'
                     : 'text-taj-muted hover:bg-white/70 hover:text-taj-ink'
                 }`}
               >
@@ -55,14 +56,15 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             >
               <ShieldCheck size={16} /> Admin
             </Link>
+            <ThemeToggle />
             <Link
               to="/download"
-              className="taj-gradient inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(128,88,239,0.35)] transition hover:brightness-105"
+              className="taj-gradient inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap text-white shadow-[0_10px_24px_rgba(11,94,215,0.35)] transition hover:brightness-105 sm:px-4"
             >
-              <Download size={16} /> Get the app
+              <Download size={16} /> <span className="hidden min-[420px]:inline">Get the app</span><span className="min-[420px]:hidden">App</span>
             </Link>
             <button
-              className="rounded-full p-2 text-taj-muted hover:bg-white/70 md:hidden"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-full p-2 text-taj-muted hover:bg-white/70 md:hidden"
               aria-label={open ? 'Close menu' : 'Open menu'}
               onClick={() => setOpen((o) => !o)}
             >
@@ -91,12 +93,12 @@ export function PublicLayout({ children }: { children: ReactNode }) {
 
       <main>{children}</main>
 
-      <footer className="px-3 pb-6 sm:px-5">
-        <div className="glass mx-auto max-w-6xl rounded-[2rem] px-6 py-10 sm:px-10">
+      <footer className="px-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-5">
+        <div className="glass mx-auto max-w-6xl rounded-[2rem] px-5 py-8 sm:px-10 sm:py-10">
           <div className="flex flex-wrap items-start justify-between gap-8">
             <div className="max-w-sm">
               <div className="flex items-center gap-2.5">
-                <LogoMark size={36} />
+                <LogoMark size={40} />
                 <span className="text-base font-bold tracking-[0.18em]">TAJ LABS</span>
               </div>
               <p className="mt-3 text-sm leading-relaxed text-taj-muted">
@@ -106,7 +108,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 Manage once. Publish everywhere.
               </p>
             </div>
-            <nav className="grid grid-cols-2 gap-x-14 gap-y-2 text-sm" aria-label="Footer">
+            <nav className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm sm:gap-x-14" aria-label="Footer">
               <span className="mb-1 font-semibold text-taj-ink">Explore</span>
               <span className="mb-1 font-semibold text-taj-ink">Legal &amp; help</span>
               <Link to="/projects" className="text-taj-muted hover:text-taj-violet">Projects</Link>
@@ -118,7 +120,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
               <Link to="/admin" className="text-taj-muted hover:text-taj-violet">Admin Control Center</Link>
               <a
                 href={`mailto:${seedContent.site.supportEmail}`}
-                className="text-taj-muted hover:text-taj-violet"
+                className="break-all text-taj-muted hover:text-taj-violet"
               >
                 {seedContent.site.supportEmail}
               </a>

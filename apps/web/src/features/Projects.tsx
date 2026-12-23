@@ -162,9 +162,7 @@ export function Projects({ createSignal }: { createSignal: number }) {
                       {p.logoUrl ? (
                         <img src={p.logoUrl} alt="" className="h-10 w-10 rounded-xl object-cover" />
                       ) : (
-                        <span className="taj-gradient flex h-10 w-10 items-center justify-center rounded-xl font-bold text-white">
-                          {p.name.charAt(0).toUpperCase() || 'T'}
-                        </span>
+                        <img src="/images/logo.png" alt="TAJ LABS logo" className="taj-logo-img h-10 w-10 rounded-xl object-contain" />
                       )}
                       <div>
                         <div className="font-medium">{p.name}</div>
@@ -319,7 +317,7 @@ export function Projects({ createSignal }: { createSignal: number }) {
               <label className="flex items-end gap-2 pb-2 text-sm">
                 <input type="checkbox" checked={editing.featured}
                   onChange={(e) => setEditing({ ...editing, featured: e.target.checked })}
-                  className="h-4 w-4 accent-[#8058ef]" />
+                  className="h-4 w-4 accent-[#0b5ed7]" />
                 Featured project
               </label>
             </div>
@@ -349,16 +347,16 @@ export function Projects({ createSignal }: { createSignal: number }) {
       <Modal open={Boolean(preview)} title="Project Preview" onClose={() => setPreview(null)}>
         {preview && (
           <div>
-            {preview.thumbnailUrl && (
-              <img src={preview.thumbnailUrl} alt="" className="mb-4 h-40 w-full rounded-2xl object-cover" />
-            )}
+            <img
+              src={preview.thumbnailUrl || '/images/brand-ecosystem.jpg'}
+              alt=""
+              className="mb-4 h-40 w-full rounded-2xl object-cover"
+            />
             <div className="flex items-center gap-3">
               {preview.logoUrl ? (
                 <img src={preview.logoUrl} alt="" className="h-12 w-12 rounded-2xl object-cover" />
               ) : (
-                <span className="taj-gradient flex h-12 w-12 items-center justify-center rounded-2xl text-lg font-bold text-white">
-                  {preview.name.charAt(0).toUpperCase() || 'T'}
-                </span>
+                <img src="/images/logo.png" alt="TAJ LABS logo" className="taj-logo-img h-12 w-12 rounded-2xl object-contain" />
               )}
               <div>
                 <div className="font-bold">{preview.name || 'Untitled project'}</div>

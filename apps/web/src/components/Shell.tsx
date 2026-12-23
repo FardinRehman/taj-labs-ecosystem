@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import type { SectionId } from '../types';
 import { useAdminStore } from '../hooks/useAdminStore';
 import { LogoLockup } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 import { Badge, Btn } from './ui';
 import { formatDateTime } from '../utils';
 import { isAppwriteConfigured } from '../services/appwrite/config';
@@ -115,7 +116,7 @@ export function Shell({
               }}
               className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                 active
-                  ? 'taj-gradient text-white shadow-[0_8px_20px_rgba(128,88,239,0.35)]'
+                  ? 'taj-gradient text-white shadow-[0_8px_20px_rgba(11, 94, 215,0.35)]'
                   : 'text-taj-muted hover:bg-white/70 hover:text-taj-ink'
               } ${collapsed ? 'justify-center px-0' : ''}`}
             >
@@ -174,7 +175,7 @@ export function Shell({
               onClick={() => setDrawerOpen(false)}
             />
             <motion.aside
-              className="glass fixed inset-y-3 left-3 z-50 w-64 rounded-[1.75rem] lg:hidden"
+              className="glass fixed inset-y-3 left-3 z-50 w-[min(16rem,calc(100vw-2rem))] rounded-[1.75rem] lg:hidden"
               initial={{ x: -290 }}
               animate={{ x: 0 }}
               exit={{ x: -290 }}
@@ -188,11 +189,11 @@ export function Shell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="glass-soft relative z-30 m-3 mb-0 flex items-center gap-3 rounded-3xl px-4 py-3">
+        <header className="glass-soft relative z-30 m-2 mb-0 flex items-center gap-2 rounded-3xl px-3 py-2.5 sm:m-3 sm:mb-0 sm:gap-3 sm:px-4 sm:py-3">
           <button
             onClick={() => setDrawerOpen(true)}
             aria-label="Open menu"
-            className="rounded-xl p-2 text-taj-muted hover:bg-white lg:hidden"
+            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-taj-muted hover:bg-white lg:hidden"
           >
             <Menu size={20} />
           </button>
@@ -225,7 +226,8 @@ export function Shell({
             )}
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            <ThemeToggle />
             <div className="relative">
               <Btn variant="primary" onClick={() => setQuickOpen((o) => !o)}>
                 <Plus size={16} /> <span className="hidden sm:inline">Quick Create</span>
@@ -263,7 +265,7 @@ export function Shell({
                 )}
               </button>
               {bellOpen && (
-                <div className="glass absolute right-0 mt-2 max-h-96 w-80 overflow-y-auto rounded-2xl p-2">
+                <div className="glass absolute right-0 mt-2 max-h-96 w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl p-2">
                   <div className="flex items-center justify-between px-2 py-1.5">
                     <span className="text-sm font-semibold">Notifications</span>
                     {state.notifications.length > 0 && (
@@ -350,7 +352,7 @@ export function Shell({
           </div>
         </header>
 
-        <main className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-clip overflow-y-auto p-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] sm:p-5">
           <motion.div
             key={section}
             initial={{ opacity: 0, y: 10 }}
@@ -363,7 +365,7 @@ export function Shell({
       </div>
 
       {/* Toasts */}
-      <div className="pointer-events-none fixed right-4 bottom-4 z-[60] space-y-2">
+      <div className="pointer-events-none fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-[60] space-y-2 sm:left-auto">
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div

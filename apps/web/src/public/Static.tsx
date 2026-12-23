@@ -157,9 +157,9 @@ export function TermsPage() {
 
       <h2>Intellectual property</h2>
       <p>
-        The TAJ LABS name, FR monogram, design, text and screenshots belong to the owner unless
-        stated otherwise. Concept screenshots are labelled as previews and may differ from the
-        final app. Third-party names and technologies mentioned belong to their respective owners.
+        The TAJ LABS name, TL logo, design, text and images belong to the owner unless
+        stated otherwise. Third-party names and technologies mentioned belong to their
+        respective owners.
       </p>
 
       <h2>Liability</h2>
@@ -284,7 +284,7 @@ export function SupportPage() {
               </p>
               <a
                 href={`mailto:${OWNER_EMAIL}?subject=TAJ%20LABS%20support`}
-                className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/80 px-5 py-2.5 text-sm font-semibold text-taj-violet ring-1 ring-[#8292ff]/30 transition hover:bg-white"
+                className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/80 px-5 py-2.5 text-sm font-semibold text-taj-violet ring-1 ring-[#0b5ed7]/30 transition hover:bg-white"
               >
                 <Send size={15} /> {OWNER_EMAIL}
               </a>
@@ -378,7 +378,7 @@ export function SupportPage() {
               </label>
               <button
                 type="submit"
-                className="taj-gradient inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(128,88,239,0.38)] transition hover:brightness-105"
+                className="taj-gradient inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_28px_rgba(11, 94, 215,0.38)] transition hover:brightness-105"
               >
                 <Send size={16} /> Send feedback
               </button>

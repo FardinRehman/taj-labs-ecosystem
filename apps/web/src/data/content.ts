@@ -92,18 +92,22 @@ const SEED_TIME = '2026-12-23T00:00:00.000Z';
 const asPlatform = (p: string): Platform =>
   p === 'Android' || p === 'Windows' || p === 'Web' ? p : 'Other';
 
-/** Bundled concept screenshots seeded into the media library / gallery. */
-const SEED_SCREENSHOTS: { file: string; caption: string; bytes: number }[] = [
-  { file: 'mobile-home.jpg', caption: 'Home (concept screenshot)', bytes: 52393 },
-  { file: 'mobile-explore.jpg', caption: 'Explore (concept screenshot)', bytes: 45040 },
-  { file: 'mobile-details.jpg', caption: 'Project details (concept screenshot)', bytes: 45155 },
-  { file: 'mobile-releases.jpg', caption: 'Releases (concept screenshot)', bytes: 48392 },
-  { file: 'mobile-downloads.jpg', caption: 'Downloads (concept screenshot)', bytes: 43324 },
-  { file: 'mobile-favorites.jpg', caption: 'Favorites (concept screenshot)', bytes: 41374 },
-  { file: 'mobile-announcements.jpg', caption: 'Announcements (concept screenshot)', bytes: 35407 },
-  { file: 'mobile-profile.jpg', caption: 'Profile (concept screenshot)', bytes: 39020 },
-  { file: 'admin-dashboard.jpg', caption: 'Admin Control Center dashboard (concept screenshot)', bytes: 49200 },
-  { file: 'admin-projects.jpg', caption: 'Admin Control Center projects (concept screenshot)', bytes: 43374 },
+/** Official brand visuals (derived from brand/taj-labs-logo.jpg) seeded
+ * into the media library / gallery. `portrait` items form the gallery. */
+const SEED_MEDIA: { file: string; caption: string; bytes: number; portrait?: boolean }[] = [
+  { file: 'brand-home.jpg', caption: 'TAJ LABS brand visual — Home', bytes: 102409, portrait: true },
+  { file: 'brand-explore.jpg', caption: 'TAJ LABS brand visual — Explore', bytes: 107981, portrait: true },
+  { file: 'brand-project.jpg', caption: 'TAJ LABS brand visual — Project', bytes: 108370, portrait: true },
+  { file: 'brand-downloads.jpg', caption: 'TAJ LABS brand visual — Downloads', bytes: 106395, portrait: true },
+  { file: 'brand-favorites.jpg', caption: 'TAJ LABS brand visual — Favorites', bytes: 110103, portrait: true },
+  { file: 'brand-profile.jpg', caption: 'TAJ LABS brand visual — Profile', bytes: 105246, portrait: true },
+  { file: 'brand-splash.jpg', caption: 'TAJ LABS brand visual — Welcome', bytes: 95922, portrait: true },
+  { file: 'brand-ecosystem.jpg', caption: 'TAJ LABS brand visual — One ecosystem', bytes: 95663 },
+  { file: 'brand-admin.jpg', caption: 'TAJ LABS brand visual — Admin Control Center', bytes: 92296 },
+  { file: 'brand-sync.jpg', caption: 'TAJ LABS brand visual — Shared content', bytes: 86850 },
+  { file: 'brand-download.jpg', caption: 'TAJ LABS brand visual — Get the app', bytes: 84625 },
+  { file: 'logo-full.png', caption: 'TAJ LABS official logo — full lockup', bytes: 288284 },
+  { file: 'logo.png', caption: 'TAJ LABS official logo — TL mark', bytes: 101854 },
 ];
 
 /** Convert the shared seed (or an imported file in the same shape) to admin state. */
@@ -133,7 +137,7 @@ export function contentToAdminState(content: SharedContent): AdminState {
     shortDescription: p.tagline ?? '',
     fullDescription: p.description ?? '',
     logoUrl: '/images/logo.png',
-    thumbnailUrl: '/images/mobile-home.jpg',
+    thumbnailUrl: '/images/brand-ecosystem.jpg',
     categoryId: p.categoryIds?.[0] ?? '',
     categoryIds: p.categoryIds ?? [],
     technologyIds: p.technologyIds ?? [],
@@ -189,18 +193,16 @@ export function contentToAdminState(content: SharedContent): AdminState {
     createdAt: t,
     updatedAt: t,
   }));
-  const media: MediaAsset[] = SEED_SCREENSHOTS.map((s) => ({
+  const media: MediaAsset[] = SEED_MEDIA.map((s) => ({
     id: `seed-media-${s.file}`,
     fileName: s.file,
-    fileType: 'image/jpeg',
+    fileType: s.file.endsWith('.png') ? 'image/png' : 'image/jpeg',
     fileSize: s.bytes,
     url: `/images/${s.file}`,
     projectId: 'taj-labs',
     uploadedAt: t,
   }));
-  const screenshots: Screenshot[] = SEED_SCREENSHOTS.filter((s) =>
-    s.file.startsWith('mobile-'),
-  ).map((s, i) => ({
+  const screenshots: Screenshot[] = SEED_MEDIA.filter((s) => s.portrait).map((s, i) => ({
     id: `seed-shot-${s.file}`,
     projectId: 'taj-labs',
     imageUrl: `/images/${s.file}`,

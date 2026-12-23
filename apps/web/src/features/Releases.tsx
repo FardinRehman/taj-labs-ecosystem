@@ -298,13 +298,13 @@ export function Releases({ createSignal }: { createSignal: number }) {
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={editing.isLatest}
                   onChange={(e) => setEditing({ ...editing, isLatest: e.target.checked })}
-                  className="h-4 w-4 accent-[#8058ef]" />
+                  className="h-4 w-4 accent-[#0b5ed7]" />
                 Latest release for this project
               </label>
               <label className="flex items-center gap-2">
                 <input type="checkbox" checked={editing.published}
                   onChange={(e) => setEditing({ ...editing, published: e.target.checked })}
-                  className="h-4 w-4 accent-[#8058ef]" />
+                  className="h-4 w-4 accent-[#0b5ed7]" />
                 Published (visible in the app)
               </label>
             </div>

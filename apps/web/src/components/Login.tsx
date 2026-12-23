@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck, TriangleAlert } from 'lucide-react';
-import { LogoMark } from './Logo';
+import { LogoFull } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 import { Btn, Field } from './ui';
 import { Link } from '../app/router';
 import { OWNER_EMAIL } from '../data/content';
@@ -91,14 +92,17 @@ export function Login({ onAuthenticated }: { onAuthenticated: (email: string) =>
         preserveAspectRatio="none"
         aria-hidden
       >
-        <path d="M0,224 C240,120 480,320 720,224 C960,128 1200,288 1440,176 L1440,320 L0,320 Z" fill="rgba(130,146,255,0.25)" />
-        <path d="M0,272 C260,192 520,336 780,256 C1040,176 1240,304 1440,240 L1440,320 L0,320 Z" fill="rgba(128,88,239,0.18)" />
+        <path d="M0,224 C240,120 480,320 720,224 C960,128 1200,288 1440,176 L1440,320 L0,320 Z" fill="rgba(18, 150, 232,0.25)" />
+        <path d="M0,272 C260,192 520,336 780,256 C1040,176 1240,304 1440,240 L1440,320 L0,320 Z" fill="rgba(11, 94, 215,0.18)" />
       </svg>
 
-      <form onSubmit={submit} className="glass relative w-full max-w-md rounded-[2rem] p-8">
+      <div className="absolute top-4 right-4 z-10">
+        <ThemeToggle />
+      </div>
+      <form onSubmit={submit} className="glass relative w-full max-w-md rounded-[2rem] p-6 sm:p-8">
         <div className="flex flex-col items-center text-center">
-          <LogoMark size={64} />
-          <h1 className="mt-4 text-xl font-bold tracking-[0.22em] text-taj-ink">TAJ LABS</h1>
+          <LogoFull size={168} />
+          <h1 className="sr-only">TAJ LABS Admin Control Center</h1>
           <p className="mt-1 text-[11px] font-semibold tracking-[0.28em] text-taj-muted uppercase">
             — Admin Control Center —
           </p>
@@ -187,7 +191,7 @@ export function Login({ onAuthenticated }: { onAuthenticated: (email: string) =>
               type="checkbox"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
-              className="h-4 w-4 rounded accent-[#8058ef]"
+              className="h-4 w-4 rounded accent-[#0b5ed7]"
             />
             Remember session
           </label>

@@ -33,7 +33,7 @@ interface BtnProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export function Btn({ variant = 'soft', className = '', ...props }: BtnProps) {
   const styles = {
     primary:
-      'taj-gradient text-white shadow-[0_10px_24px_rgba(128,88,239,0.35)] hover:brightness-105',
+      'taj-gradient text-white shadow-[0_10px_24px_rgba(11, 94, 215,0.35)] hover:brightness-105',
     soft: 'bg-white/75 text-taj-ink border border-white shadow-sm hover:bg-white',
     ghost: 'text-taj-muted hover:text-taj-ink hover:bg-white/60',
     danger: 'bg-red-50 text-red-600 border border-red-100 hover:bg-red-100',
@@ -112,9 +112,12 @@ export function EmptyState({
 }) {
   return (
     <div className="glass-soft flex flex-col items-center rounded-3xl px-6 py-12 text-center">
-      <div className="taj-gradient mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-xl text-white shadow-lg">
-        ✦
-      </div>
+      <img
+        src="/images/logo.png"
+        alt="TAJ LABS logo"
+        className="mb-4 h-14 w-14 object-contain"
+        loading="lazy"
+      />
       <h3 className="font-semibold text-taj-ink">{title}</h3>
       <p className="mt-1 max-w-md text-sm text-taj-muted">{body}</p>
       {action && <div className="mt-4">{action}</div>}
@@ -146,7 +149,7 @@ export function Modal({
           onClick={onClose}
         >
           <motion.div
-            className={`glass my-auto w-full rounded-3xl p-6 ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
+            className={`glass my-auto w-full rounded-3xl p-5 sm:p-6 ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}

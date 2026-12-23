@@ -34,7 +34,7 @@ export function SmartImg({
   );
 }
 
-/** CSS phone frame around a screenshot. */
+/** CSS phone frame around a brand visual. */
 export function PhoneFrame({
   image,
   className = '',
@@ -46,7 +46,7 @@ export function PhoneFrame({
 }) {
   return (
     <div
-      className={`relative overflow-hidden rounded-[2.2rem] border border-white/80 bg-white shadow-[0_30px_70px_rgba(100,116,220,0.28)] ring-1 ring-[#8292ff]/25 ${className}`}
+      className={`relative overflow-hidden rounded-[2.2rem] border border-white/80 bg-white shadow-[0_30px_70px_rgba(11, 94, 215,0.28)] ring-1 ring-[#0b5ed7]/25 ${className}`}
     >
       <SmartImg image={image} eager={eager} className="block aspect-[9/16] w-full object-cover" />
       <div className="pointer-events-none absolute inset-0 rounded-[2.2rem] shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]" />
@@ -128,7 +128,7 @@ export function ApkDownloadButton({
   if (status === 'missing') {
     return (
       <span
-        className={`${base} cursor-not-allowed bg-white/70 text-taj-muted ring-1 ring-[#8292ff]/30 ${className}`}
+        className={`${base} cursor-not-allowed bg-white/70 text-taj-muted ring-1 ring-[#0b5ed7]/30 ${className}`}
         aria-live="polite"
         title="The APK file has not been published to this site yet."
       >
@@ -141,7 +141,7 @@ export function ApkDownloadButton({
       href={APK_PATH}
       download="taj-labs.apk"
       onClick={recordClick}
-      className={`${base} taj-gradient text-white shadow-[0_14px_34px_rgba(128,88,239,0.4)] hover:brightness-105 ${className}`}
+      className={`${base} taj-gradient text-white shadow-[0_14px_34px_rgba(11, 94, 215,0.4)] hover:brightness-105 ${className}`}
     >
       <Download size={17} /> {label ?? `Download TAJ LABS APK v${APK_VERSION}`}
     </a>
@@ -186,9 +186,9 @@ export function SectionHeading({
   );
 }
 
-export function PreviewBadge({ children = 'Concept screenshot — preview' }: { children?: string }) {
+export function PreviewBadge({ children = 'TAJ LABS — Build • Explore • Innovate' }: { children?: string }) {
   return (
-    <span className="inline-flex items-center rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold text-taj-violet ring-1 ring-[#8292ff]/30">
+    <span className="inline-flex items-center rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-semibold text-taj-violet ring-1 ring-[#0b5ed7]/30">
       {children}
     </span>
   );
