@@ -3,7 +3,7 @@ import NetInfo from '@react-native-community/netinfo';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as IntentLauncher from 'expo-intent-launcher';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Platform as RNPlatform } from 'react-native';
+import { AppState, Platform as RNPlatform } from 'react-native';
 import { seedCategories } from '../data/categories';
 import {
   DEFAULT_PREFS, sanitizeCollections, sanitizeContent, sanitizeDownloads,
@@ -12,7 +12,7 @@ import {
 import seedContent from '../data/content.json';
 import { previewContent } from '../data/preview';
 import { isAppwriteConfigured } from '../services/appwrite/config';
-import { fetchPublishedContent, submitFeedback, submitSuggestion } from '../services/appwrite/repository';
+import { fetchPublishedContent, submitFeedback, submitSuggestion, subscribeContentChanges } from '../services/appwrite/repository';
 import type {
   Collection, ContentBundle, DownloadRecord, FeedbackSubmission, Preferences,
   Project, ReleaseFile, SuggestionSubmission,
@@ -40,7 +40,7 @@ const uid = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice
 interface Store {
   ready: boolean; onboardingComplete: boolean; completeOnboarding: () => void;
   content: ContentBundle; loading: boolean; error: string; offline: boolean;
-  configured: boolean; refresh: () => Promise<void>;
+  configured: boolean; refresh: (force?: boolean) => Promise<void>;
   favorites: string[]; toggleFavorite: (id: string) => void; isFavorite: (id: string) => boolean;
   collections: Collection[]; createCollection: (name: string) => void;
   renameCollection: (id: string, name: string) => void; deleteCollection: (id: string) => void;
@@ -83,7 +83,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Never rejects: every caller (pull-to-refresh, banner tap, settings row,
   // startup) can fire-and-forget without an unhandled rejection.
-  const refresh = useCallback(async () => {
+  const lastRefreshRef = useRef(0);
+  const refreshInFlightRef = useRef<Promise<void> | null>(null);
+  const refresh = useCallback(async (force = false) => {
+    // Auto-refresh triggers (realtime, foreground, focus, polling) are
+    // throttled and deduped; explicit pull-to-refresh forces a fetch.
+    if (refreshInFlightRef.current) return refreshInFlightRef.current;
+    if (!force && Date.now() - lastRefreshRef.current < 10000) return;
+    lastRefreshRef.current = Date.now();
+    const run = (async () => {
     try {
       if (prefsRef.current.previewContent) { setContent(safePreviewContent); setError(''); return; }
       if (!isAppwriteConfigured) { setContent(safeSeedContent); setError(''); return; }
@@ -102,6 +110,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setContent((prev) => (prev.projects.length ? prev : safeSeedContent));
       setError(e instanceof Error ? e.message : 'Could not load content. Pull to retry.');
     } finally { setLoading(false); }
+    })();
+    refreshInFlightRef.current = run;
+    try { await run; } finally {
+      if (refreshInFlightRef.current === run) refreshInFlightRef.current = null;
+    }
   }, []);
 
   useEffect(() => {
@@ -138,6 +151,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       unsub = NetInfo.addEventListener((s) => setOffline(s?.isConnected === false));
     } catch { /* offline banner simply stays hidden */ }
     return () => { try { unsub?.(); } catch { /* ignore */ } };
+  }, [refresh]);
+
+  // Automatic content updates: a project published in admin appears here
+  // without restart or manual refresh — Realtime push first, with
+  // foreground-return, reconnect and 60s polling as fallbacks.
+  useEffect(() => {
+    if (!isAppwriteConfigured) return;
+    let debounce: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      if (debounce) clearTimeout(debounce);
+      debounce = setTimeout(() => { void refresh(true); }, 600);
+    };
+    const unsubscribe = subscribeContentChanges(schedule);
+    const appStateSub = AppState.addEventListener('change', (next) => {
+      if (next === 'active') void refresh();
+    });
+    const poll = setInterval(() => {
+      if (AppState.currentState === 'active') void refresh();
+    }, 60000);
+    let netUnsub: (() => void) | undefined;
+    try {
+      netUnsub = NetInfo.addEventListener((s) => {
+        if (s?.isConnected) void refresh();
+      });
+    } catch { /* polling still covers reconnect */ }
+    return () => {
+      if (debounce) clearTimeout(debounce);
+      unsubscribe();
+      appStateSub.remove();
+      clearInterval(poll);
+      try { netUnsub?.(); } catch { /* ignore */ }
+    };
   }, [refresh]);
 
   const setPrefs = useCallback((p: Partial<Preferences>) => {

@@ -1,5 +1,6 @@
 import { ChevronLeft } from 'lucide-react-native';
-import React from 'react';
+import { useFocusEffect } from 'expo-router';
+import React, { useCallback } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { spacing, type Palette, type TypeScale } from '../theme/tokens';
@@ -16,6 +17,9 @@ export function Screen({ title, subtitle, back, children, tabPad = true }: {
   const styles = makeStyles(colors, type);
   const insets = useSafeAreaInsets();
   const { refresh, loading } = useStore();
+  // Returning to a tab/screen re-checks Appwrite (throttled in the store),
+  // so newly published projects show up without restarting the app.
+  useFocusEffect(useCallback(() => { void refresh(); }, [refresh]));
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <WaveBackground />
@@ -24,7 +28,7 @@ export function Screen({ title, subtitle, back, children, tabPad = true }: {
           paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg,
           paddingBottom: tabPad ? 120 : insets.bottom + spacing.xl,
         }}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { void refresh().catch(() => undefined); }} tintColor={colors.violet} />}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { void refresh(true).catch(() => undefined); }} tintColor={colors.violet} />}
         showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         {back || title ? (
           <View style={styles.header}>

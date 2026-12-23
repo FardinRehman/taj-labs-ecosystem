@@ -185,7 +185,7 @@
         "vite",
         "appwrite"
       ],
-      "version": "1.0.2",
+      "version": "1.0.3",
       "githubUrl": "https://github.com/FardinRehman/taj-labs-ecosystem",
       "websiteUrl": "https://taj-labs-ecosystem.vercel.app",
       "thumbnailUrl": "/images/brand-ecosystem.jpg",
@@ -687,6 +687,17 @@
   ],
   "releases": [
     {
+      "id": "taj-labs-1-0-3",
+      "projectId": "taj-labs",
+      "version": "1.0.3",
+      "title": "TAJ LABS 1.0.3 — automatic content updates",
+      "notes": "Projects published in the Admin Control Center now appear in the app and on the website automatically — realtime push with foreground, focus and polling refresh fallbacks, no manual refresh and no new APK needed for new content. Test build signed for direct installation; not a Play Store release.",
+      "platform": "Android",
+      "status": "published",
+      "publishedAt": "2026-12-23",
+      "downloadPath": "/downloads/taj-labs.apk"
+    },
+    {
       "id": "taj-labs-1-0-2",
       "projectId": "taj-labs",
       "version": "1.0.2",
@@ -787,5 +798,5 @@
     }
   ],
   "updatedAt": "2026-12-23",
-  "version": 4
+  "version": 5
 }

@@ -11,7 +11,8 @@ import {
 import type { AdminState, SectionId } from '../types';
 import { seedAdminState } from '../data/content';
 import { nowIso, uid } from '../utils';
-import { isAppwriteConfigured } from '../services/appwrite/config';
+import { appwriteConfig, isAppwriteConfigured } from '../services/appwrite/config';
+import { getAppwrite } from '../services/appwrite/client';
 import {
   fetchRemoteState,
   recordAnalyticsEvent,
@@ -198,30 +199,67 @@ export function AdminStoreProvider({ children }: { children: ReactNode }) {
     [reloadRemote],
   );
 
-  // Public read: published content from Appwrite replaces the seed when the
-  // backend has content; any failure silently keeps the seed fallback.
+  // Public read with automatic updates: published content from Appwrite
+  // replaces the seed when the backend has content, and stays fresh via
+  // Realtime push + tab-focus refetch + 60s polling, so a project the
+  // admin publishes appears on the website without a manual reload.
+  // Any failure silently keeps the seed fallback.
   useEffect(() => {
     if (!isAppwriteConfigured) return;
     let cancelled = false;
-    fetchRemoteState()
-      .then((remote) => {
-        if (cancelled || liveAdminRef.current) return;
-        if (remote.projects && remote.projects.length > 0) {
-          setState((s) => ({
-            ...s,
-            projects: remote.projects ?? s.projects,
-            categories: remote.categories?.length ? remote.categories : s.categories,
-            technologies: remote.technologies?.length ? remote.technologies : s.technologies,
-            releases: remote.releases ?? s.releases,
-            screenshots: remote.screenshots?.length ? remote.screenshots : s.screenshots,
-            announcements: remote.announcements ?? s.announcements,
-          }));
-          setSyncStatus('live');
-        }
-      })
-      .catch(() => undefined);
+    let lastLoad = 0;
+    const loadPublic = (force = false) => {
+      if (liveAdminRef.current) return;
+      if (!force && Date.now() - lastLoad < 10000) return;
+      lastLoad = Date.now();
+      fetchRemoteState()
+        .then((remote) => {
+          if (cancelled || liveAdminRef.current) return;
+          if (remote.projects && remote.projects.length > 0) {
+            setState((s) => ({
+              ...s,
+              projects: remote.projects ?? s.projects,
+              categories: remote.categories?.length ? remote.categories : s.categories,
+              technologies: remote.technologies?.length ? remote.technologies : s.technologies,
+              releases: remote.releases ?? s.releases,
+              screenshots: remote.screenshots?.length ? remote.screenshots : s.screenshots,
+              announcements: remote.announcements ?? s.announcements,
+            }));
+            setSyncStatus('live');
+          }
+        })
+        .catch(() => undefined);
+    };
+    loadPublic(true);
+    let debounce: number | undefined;
+    let unsubscribe: (() => void) | undefined;
+    try {
+      const c = appwriteConfig.collections;
+      const channels = [c.projects, c.releases, c.announcements, c.categories, c.technologies, c.screenshots, c.releaseFiles]
+        .map((col) => `databases.${appwriteConfig.databaseId}.collections.${col}.documents`);
+      unsubscribe = getAppwrite().client.subscribe(channels, () => {
+        window.clearTimeout(debounce);
+        debounce = window.setTimeout(() => loadPublic(true), 600);
+      });
+    } catch {
+      /* realtime unavailable: focus + polling below still keep it fresh */
+    }
+    const onFocus = () => loadPublic();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') loadPublic();
+    };
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisible);
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === 'visible') loadPublic();
+    }, 60000);
     return () => {
       cancelled = true;
+      window.clearTimeout(debounce);
+      try { unsubscribe?.(); } catch { /* already closed */ }
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.clearInterval(poll);
     };
   }, []);
 

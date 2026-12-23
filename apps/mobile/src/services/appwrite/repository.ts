@@ -122,3 +122,48 @@ export const submitFeedback = (f: FeedbackSubmission) =>
   createDocument(appwriteConfig.collections.feedback, { ...f, status: 'New', internalNotes: '' });
 export const submitSuggestion = (s: SuggestionSubmission) =>
   createDocument(appwriteConfig.collections.suggestions, { ...s, status: 'New' });
+
+/** Appwrite Realtime: subscribe to public document changes so a project
+ * published in admin appears in the app within seconds, no restart or
+ * manual refresh. Anonymous subscribers only receive events for documents
+ * they may read (published read("any") + public collections). Falls back
+ * silently — polling/foreground refresh in AppStore covers failures. */
+export function subscribeContentChanges(onChange: () => void): () => void {
+  if (!isAppwriteConfigured) return () => undefined;
+  const c = appwriteConfig.collections;
+  const channels = [c.projects, c.releases, c.announcements, c.categories, c.technologies, c.screenshots, c.releaseFiles]
+    .map((col) => `databases.${appwriteConfig.databaseId}.collections.${col}.documents`);
+  const wsBase = appwriteConfig.endpoint.replace(/^http/, 'ws');
+  let ws: WebSocket | null = null;
+  let closed = false;
+  let retry: ReturnType<typeof setTimeout> | undefined;
+  let attempt = 0;
+  const connect = () => {
+    if (closed) return;
+    try {
+      const qs = channels.map((ch) => `channels[]=${encodeURIComponent(ch)}`).join('&');
+      ws = new WebSocket(`${wsBase}/realtime?project=${encodeURIComponent(appwriteConfig.projectId)}&${qs}`);
+      ws.onopen = () => { attempt = 0; };
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(String(event.data)) as { type?: string };
+          if (msg.type === 'event') onChange();
+        } catch { /* heartbeat/other frames ignored */ }
+      };
+      ws.onclose = () => {
+        if (closed) return;
+        attempt += 1;
+        retry = setTimeout(connect, Math.min(60000, 2000 * 2 ** Math.min(attempt, 5)));
+      };
+      ws.onerror = () => { try { ws?.close(); } catch { /* onclose retries */ } };
+    } catch {
+      retry = setTimeout(connect, 15000);
+    }
+  };
+  connect();
+  return () => {
+    closed = true;
+    if (retry) clearTimeout(retry);
+    try { ws?.close(); } catch { /* already closed */ }
+  };
+}
