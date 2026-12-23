@@ -25,7 +25,7 @@ import {
  */
 export function Login({ onAuthenticated }: { onAuthenticated: (email: string) => void }) {
   const firstRun = !isAppwriteConfigured && !hasLocalAdmin();
-  const [email, setEmail] = useState(isAppwriteConfigured ? 'fardinrehman63@gmail.com' : localAdminEmail());
+  const [email, setEmail] = useState(isAppwriteConfigured ? 'fardinsaif58@gmail.com' : localAdminEmail());
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);

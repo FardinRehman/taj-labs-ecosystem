@@ -20,7 +20,7 @@ One shared content model powering three surfaces for Fardin Rehman's personal de
 
 ## Admin first run
 
-Open `/admin` and sign in with the Appwrite admin account (email `fardinrehman63@gmail.com`, label `admin`). No public registration, no hardcoded password.
+Open `/admin` and sign in with the Appwrite admin account (email `fardinsaif58@gmail.com`, label `admin`). No public registration, no hardcoded password.
 
 ## APK download
 
