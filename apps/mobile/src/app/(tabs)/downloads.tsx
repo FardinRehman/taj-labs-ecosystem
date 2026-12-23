@@ -95,7 +95,10 @@ export default function Downloads() {
                 .find((x) => x?.id === release?.projectId);
               return (
                 <GlassCard key={`${release?.id ?? 'release'}-${file?.id ?? 'file'}`} style={styles.availRow}
-                  onPress={() => { if (p) safePush(projectHref(p.id)); }}>
+                  onPress={() => {
+                    if (p) safePush(projectHref(p.id));
+                    else Alert.alert('Project unavailable', 'This release belongs to a project that is not published in the app yet.');
+                  }}>
                   <Download size={19} color={colors.violet} />
                   <View style={{ flex: 1 }}>
                     <Text style={type.heading} numberOfLines={1}>{file?.fileName ?? 'Download'}</Text>

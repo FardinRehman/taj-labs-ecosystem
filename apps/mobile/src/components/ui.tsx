@@ -85,9 +85,20 @@ export function GlassCard({ children, style, onPress }: {
   const inner = (
     <BlurView intensity={55} tint={scheme === 'dark' ? 'dark' : 'light'} style={[styles.glass, style]}>{children}</BlurView>
   );
-  return onPress
-    ? <Pressable onPress={safePress(onPress)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>{inner}</Pressable>
-    : inner;
+  if (!onPress) return inner;
+  // Layout styles (width/flex) must size the Pressable itself, otherwise the
+  // invisible hit area stretches beyond the visible card and swallows taps
+  // meant for neighbouring cards/buttons.
+  const flat = StyleSheet.flatten(style) ?? {};
+  const { width, flex, flexGrow, alignSelf, margin, marginTop, marginBottom, marginLeft, marginRight, marginHorizontal, marginVertical } = flat as Record<string, unknown>;
+  return (
+    <Pressable onPress={safePress(onPress)} accessibilityRole="button"
+      style={({ pressed }) => ({
+        opacity: pressed ? 0.85 : 1,
+        width, flex, flexGrow, alignSelf, margin, marginTop, marginBottom,
+        marginLeft, marginRight, marginHorizontal, marginVertical,
+      } as never)}>{inner}</Pressable>
+  );
 }
 
 export function SearchField({ value, onChangeText, placeholder = 'Discover projects, tools and more…', onFocus, editable = true }: {
@@ -110,8 +121,16 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
   const styles = makeStyles(colors, type);
   const text = label == null ? '' : String(label);
   if (!text) return null;
+  if (!onPress) {
+    // Informational chip: render as a label, not a dead button.
+    return (
+      <View style={[styles.chip, active && styles.chipActive]}>
+        <Text style={[styles.chipText, active && { color: '#fff' }]}>{text}</Text>
+      </View>
+    );
+  }
   return (
-    <Pressable onPress={safePress(onPress)} accessibilityRole="button"
+    <Pressable onPress={safePress(onPress)} accessibilityRole="button" hitSlop={6}
       style={[styles.chip, active && styles.chipActive]}>
       <Text style={[styles.chipText, active && { color: '#fff' }]}>{text}</Text>
     </Pressable>
@@ -127,7 +146,7 @@ export function SectionHeader({ title, actionLabel, onAction }: {
     <View style={styles.sectionHeader}>
       <Text style={type.heading}>{title}</Text>
       {actionLabel ? (
-        <Pressable onPress={safePress(onAction)}><Text style={styles.action}>{actionLabel}</Text></Pressable>
+        <Pressable onPress={safePress(onAction)} hitSlop={10} accessibilityRole="button" style={{ paddingVertical: 4, paddingLeft: 12 }}><Text style={styles.action}>{actionLabel}</Text></Pressable>
       ) : null}
     </View>
   );
@@ -215,7 +234,8 @@ export function ProjectCard({ project, wide }: { project: Project; wide?: boolea
           <Text style={type.heading} numberOfLines={1}>{project?.name || 'TAJ LABS project'}</Text>
           <Text style={type.secondary} numberOfLines={2}>{project?.shortDescription ?? ''}</Text>
         </View>
-        <Pressable onPress={safePress(() => toggleFavorite(project.id))} hitSlop={10}
+        <Pressable onPress={safePress(() => toggleFavorite(project.id))} hitSlop={12}
+          style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginTop: -8, marginRight: -8 }}
           accessibilityLabel={isFavorite(project.id) ? 'Remove from favorites' : 'Add to favorites'}>
           <Heart size={21} color={isFavorite(project.id) ? colors.violet : colors.textSecondary}
             fill={isFavorite(project.id) ? colors.violet : 'transparent'} />

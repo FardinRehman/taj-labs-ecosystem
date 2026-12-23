@@ -74,8 +74,8 @@ export default function ProjectDetails() {
       Share.share({
         title: project.name ?? 'TAJ LABS',
         message: `${project.name ?? 'TAJ LABS'} on TAJ LABS — ${project.shortDescription ?? ''}${project.websiteUrl ? `\n${project.websiteUrl}` : ''}`,
-      }).catch(() => undefined);
-    } catch { /* share sheet unavailable: stay in the app */ }
+      }).catch(() => Alert.alert('Share unavailable', 'Sharing is not available on this device right now.'));
+    } catch { Alert.alert('Share unavailable', 'Sharing is not available on this device right now.'); }
   };
 
   return (
@@ -87,12 +87,14 @@ export default function ProjectDetails() {
           <Text style={type.title}>{project.name || 'TAJ LABS project'}</Text>
           <Text style={type.secondary}>{project.shortDescription ?? ''}</Text>
         </View>
-        <Pressable onPress={safePress(() => store.toggleFavorite(project.id))} hitSlop={10}
+        <Pressable onPress={safePress(() => store.toggleFavorite(project.id))} hitSlop={12}
+          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
           accessibilityLabel="Toggle favorite">
           <Heart size={26} color={store.isFavorite(project.id) ? colors.violet : colors.textSecondary}
             fill={store.isFavorite(project.id) ? colors.violet : 'transparent'} />
         </Pressable>
-        <Pressable onPress={share} hitSlop={10} accessibilityLabel="Share project">
+        <Pressable onPress={share} hitSlop={12} accessibilityLabel="Share project"
+          style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
           <Share2 size={24} color={colors.textSecondary} />
         </Pressable>
       </View>
@@ -201,8 +203,14 @@ export default function ProjectDetails() {
                   {!file.downloadUrl ? ' · No download published yet' : ''}
                 </Text>
               </View>
-              <Pressable disabled={!file.downloadUrl || downloading === file.id}
-                onPress={() => download(file)}
+              <Pressable disabled={downloading === file.id}
+                onPress={() => {
+                  if (!file.downloadUrl) {
+                    Alert.alert('No download yet', 'No download file has been published for this release yet. Check back after the next release.');
+                    return;
+                  }
+                  void download(file);
+                }}
                 style={[styles.dlBtn, !file.downloadUrl && { opacity: 0.4 }]}>
                 <Download size={17} color="#fff" />
                 <Text style={{ color: '#fff', fontWeight: '800' }}>

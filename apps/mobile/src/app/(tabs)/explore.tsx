@@ -1,5 +1,6 @@
 import { LayoutGrid, List } from 'lucide-react-native';
-import React, { useMemo, useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/Screen';
 import { Chip, EmptyState, ProjectCard, SearchField, SkeletonCard } from '../../components/ui';
@@ -16,7 +17,11 @@ export default function Explore() {
   const styles = makeStyles(colors, type);
   const { content, loading } = useStore();
   const [query, setQuery] = useState('');
+  const params = useLocalSearchParams<{ category?: string }>();
   const [categoryId, setCategoryId] = useState('all');
+  useEffect(() => {
+    if (typeof params?.category === 'string' && params.category) setCategoryId(params.category);
+  }, [params?.category]);
   const [technologyId, setTechnologyId] = useState('all');
   const [platform, setPlatform] = useState<'All' | Platform>('All');
   const [sort, setSort] = useState<(typeof sorts)[number]>('Recently updated');

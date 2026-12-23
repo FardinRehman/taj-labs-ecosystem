@@ -19,8 +19,16 @@ export default function Collections() {
   const collections = Array.isArray(store.collections) ? store.collections : [];
   const projectsAll = Array.isArray(store.content?.projects) ? store.content.projects : [];
   const create = (value: string) => {
-    if (!String(value ?? '').trim()) return;
-    try { store.createCollection(value); } catch { /* ignore */ }
+    const trimmed = String(value ?? '').trim();
+    if (!trimmed) {
+      Alert.alert('Name your collection', 'Type a name first, then tap + to create it.');
+      return;
+    }
+    if (collections.some((c) => (c.name ?? '').trim().toLowerCase() === trimmed.toLowerCase())) {
+      Alert.alert('Already exists', `You already have a collection called "${trimmed}".`);
+      return;
+    }
+    try { store.createCollection(trimmed); } catch { /* ignore */ }
     setName('');
   };
   return (

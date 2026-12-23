@@ -1,6 +1,6 @@
 import { Bell } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/Screen';
 import {
   Chip, EmptyState, GlassCard, Logo, ProjectArtwork, ProjectCard,
@@ -129,7 +129,10 @@ export default function Home() {
                   const p = projects.find((x) => x?.id === r?.projectId);
                   return (
                     <GlassCard key={r.id} style={styles.releaseRow}
-                      onPress={() => { if (p) safePush(projectHref(p.id)); }}>
+                      onPress={() => {
+                        if (p) safePush(projectHref(p.id));
+                        else Alert.alert('Project unavailable', 'This release belongs to a project that is not published in the app yet.');
+                      }}>
                       <View style={{ flex: 1 }}>
                         <Text style={type.heading}>{p?.name ?? 'Project'}{r.version ? ` v${r.version}` : ''}</Text>
                         <Text style={type.secondary}>{r.releaseTitle ?? ''}</Text>
@@ -147,7 +150,7 @@ export default function Home() {
               <SectionHeader title="Announcements" actionLabel="View all"
                 onAction={() => safePush('/announcements')} />
               {announcements.slice(0, 2).map((a) => (
-                <GlassCard key={a.id} style={{ padding: spacing.md, gap: 4, marginBottom: spacing.sm }}>
+                <GlassCard key={a.id} onPress={() => safePush('/announcements')} style={{ padding: spacing.md, gap: 4, marginBottom: spacing.sm }}>
                   <Text style={type.label}>{String(a?.type ?? 'General').toUpperCase()}</Text>
                   <Text style={type.heading}>{a?.title ?? ''}</Text>
                   <Text style={type.secondary}>{a?.description ?? ''}</Text>

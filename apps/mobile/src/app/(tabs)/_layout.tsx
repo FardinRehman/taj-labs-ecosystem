@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorFallback } from '../../components/ErrorFallback';
 import { radius, shadow, type Palette, type TypeScale } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
+import { useStore } from '../../store/AppStore';
 
 export { ErrorFallback as ErrorBoundary };
 
@@ -19,10 +20,11 @@ const labels: Record<string, string> = {
 
 function FloatingTabBar({ state, navigation }: any) {
   const { colors, type, scheme } = useTheme();
+  const { refresh } = useStore();
   const styles = makeStyles(colors, type);
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]}>
+    <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]}>
       <BlurView intensity={55} tint={scheme === 'dark' ? 'dark' : 'light'} style={styles.bar}>
         {(Array.isArray(state?.routes) ? state.routes : []).map((route: any, i: number) => {
           const focused = state.index === i;
@@ -32,7 +34,8 @@ function FloatingTabBar({ state, navigation }: any) {
             <Pressable key={route?.key ?? `tab-${i}`} accessibilityRole="tab" accessibilityState={{ selected: focused }}
               accessibilityLabel={label}
               onPress={() => {
-                if (focused || !route?.name) return;
+                if (!route?.name) return;
+                if (focused) { void refresh(true); return; }
                 try { navigation.navigate(route.name); } catch { /* stay on current tab */ }
               }}
               style={[styles.item, focused && styles.itemActive]}>

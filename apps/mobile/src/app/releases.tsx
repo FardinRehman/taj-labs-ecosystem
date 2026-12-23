@@ -1,4 +1,5 @@
 import React from 'react';
+import { Alert } from 'react-native';
 import { Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Chip, EmptyState, GlassCard, formatDate } from '../components/ui';
@@ -24,7 +25,10 @@ export default function Releases() {
             const p = projects.find((x) => x?.id === r?.projectId);
             return (
               <GlassCard key={r.id} style={{ padding: spacing.md, gap: 6 }}
-                onPress={() => { if (p) safePush(projectHref(p.id)); }}>
+                onPress={() => {
+                  if (p) safePush(projectHref(p.id));
+                  else Alert.alert('Project unavailable', 'This release belongs to a project that is not published in the app yet.');
+                }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>
                   <Text style={[type.heading, { flex: 1 }]}>
                     {p?.name ?? 'Project'}{r.version ? ` v${r.version}` : ''}{r.isLatest ? ' · Latest' : ''}
