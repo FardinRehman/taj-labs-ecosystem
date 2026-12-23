@@ -210,7 +210,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
   },
   {
     q: 'The download button says “APK being prepared”. What does that mean?',
-    a: 'The APK file has not been published to this site yet, so no fake link is shown. The button activates automatically once the real file is in place — check back shortly, or email us and we will let you know.',
+    a: 'It means the published release could not be confirmed to carry the APK file, so no fake link is shown. The button activates automatically once the real file is published — if you still see this after a release is announced, refresh the page, or email us and we will help.',
   },
   {
     q: 'How do updates work?',

@@ -56,30 +56,66 @@ export function PhoneFrame({
 
 export type ApkStatus = 'checking' | 'available' | 'missing';
 
+const APK_RELEASE_API =
+  'https://api.github.com/repos/FardinRehman/taj-labs-ecosystem/releases/tags/v1.0.0';
+const APK_STATUS_CACHE_KEY = 'taj-labs-apk-status-v1';
+
 /**
- * Honest APK availability check: HEAD the real file. SPA fallbacks answer
- * missing paths with index.html (200, text/html), so content-type decides.
+ * Honest, CORS-safe APK availability check.
+ *
+ * The download path itself redirects (Vercel rewrite) to a GitHub release
+ * asset, which sends no CORS headers — a browser fetch/HEAD against it
+ * always rejects even though the file is published and a normal navigation
+ * download works fine. So ask the GitHub API instead (it sends CORS
+ * headers) whether the release carries the taj-labs.apk asset.
+ *
+ * Only a positive "no such asset" answer hides the button. Any network or
+ * API error (offline, rate limit, …) falls back to showing the download,
+ * because the link is a real published file and navigation has no CORS
+ * restriction.
  */
 export function useApkStatus(): ApkStatus {
-  const [status, setStatus] = useState<ApkStatus>('checking');
+  const [status, setStatus] = useState<ApkStatus>(() => {
+    try {
+      const cached = sessionStorage.getItem(APK_STATUS_CACHE_KEY);
+      if (cached === 'available' || cached === 'missing') return cached;
+    } catch {
+      // sessionStorage unavailable — fall through to the live check.
+    }
+    return 'checking';
+  });
   useEffect(() => {
     let cancelled = false;
-    fetch(APK_PATH, { method: 'HEAD' })
-      .then((res) => {
-        if (cancelled) return;
-        const type = res.headers.get('content-type') ?? '';
-        const length = Number(res.headers.get('content-length') ?? '0');
-        const looksLikeApk =
-          res.ok &&
-          !type.includes('text/html') &&
-          (type.includes('android.package-archive') ||
-            type.includes('octet-stream') ||
-            type.includes('zip') ||
-            length > 100_000);
-        setStatus(looksLikeApk ? 'available' : 'missing');
+    const settle = (next: ApkStatus) => {
+      if (cancelled) return;
+      setStatus(next);
+      try {
+        sessionStorage.setItem(APK_STATUS_CACHE_KEY, next);
+      } catch {
+        // Caching is best-effort only.
+      }
+    };
+    fetch(APK_RELEASE_API, { headers: { Accept: 'application/vnd.github+json' } })
+      .then(async (res) => {
+        if (res.status === 404) {
+          // Release positively does not exist yet.
+          settle('missing');
+          return;
+        }
+        if (!res.ok) {
+          // Rate limit or API error — not evidence the APK is missing.
+          settle('available');
+          return;
+        }
+        const release = (await res.json()) as {
+          assets?: Array<{ name?: string; size?: number }>;
+        };
+        const asset = release.assets?.find((a) => a.name === 'taj-labs.apk');
+        settle(asset && (asset.size ?? 0) > 100_000 ? 'available' : 'missing');
       })
       .catch(() => {
-        if (!cancelled) setStatus('missing');
+        // Network failure — show the real download link rather than hiding it.
+        settle('available');
       });
     return () => {
       cancelled = true;
