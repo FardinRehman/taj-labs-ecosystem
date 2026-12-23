@@ -1,13 +1,10 @@
-import { BlurView } from 'expo-blur';
-import { Tabs } from 'expo-router';
+import { router, Tabs } from 'expo-router';
 import { Compass, Download, Heart, Home, UserRound } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ErrorFallback } from '../../components/ErrorFallback';
 import { radius, shadow, type Palette, type TypeScale } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
-import { useStore } from '../../store/AppStore';
 
 export { ErrorFallback as ErrorBoundary };
 
@@ -17,36 +14,36 @@ const icons: Record<string, typeof Home> = {
 const labels: Record<string, string> = {
   index: 'Home', explore: 'Explore', downloads: 'Downloads', favorites: 'Favorites', profile: 'Profile',
 };
+const hrefs: Record<string, string> = {
+  index: '/(tabs)', explore: '/(tabs)/explore', downloads: '/(tabs)/downloads',
+  favorites: '/(tabs)/favorites', profile: '/(tabs)/profile',
+};
 
 /**
- * Floating glass tab bar.
+ * Minimal floating tab bar — deliberately boring, taps must never crash.
  *
- * IMPORTANT: the wrapper must stay in normal layout flow (no
- * position:'absolute'). React Navigation renders the custom tabBar inside a
- * container at the bottom of the screen; if the bar is absolutely positioned
- * that container collapses to zero height and, on Android, touches landing
- * outside the collapsed parent's bounds are never delivered to the buttons —
- * the bar renders but does not respond to taps. Normal flow keeps the
- * container exactly the bar's size, so every Pressable is tappable.
+ * ROOT CAUSE of the v1.0.4 crash: this Expo Router version calls a custom
+ * tabBar with { state, descriptors, emitter, navigateToTab, insets } — there
+ * is NO `navigation` prop. The old bar called navigation.emit(...) on every
+ * tap, which threw a TypeError outside React render (error boundaries can't
+ * catch event-handler throws), so the app closed on any tab tap.
+ *
+ * Rules kept from earlier iterations:
+ * - Wrapper stays in normal layout flow (absolute positioning collapses the
+ *   container to zero height and Android never delivers the touches).
+ * - No BlurView/ripple/emit/refresh-on-tap extras. Plain Pressables calling
+ *   navigateToTab(route.key), with an expo-router fallback, all try/caught.
  */
-function FloatingTabBar({ state, navigation }: any) {
-  const { colors, type, scheme } = useTheme();
-  const { refresh } = useStore();
+function FloatingTabBar({ state, navigateToTab, insets }: any) {
+  const { colors, type } = useTheme();
   const styles = makeStyles(colors, type);
-  const insets = useSafeAreaInsets();
   const routes = Array.isArray(state?.routes) ? state.routes : [];
+  const bottomPad = Math.max(Number(insets?.bottom) || 0, 10);
   return (
-    <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+    <View style={[styles.wrap, { paddingBottom: bottomPad }]}>
       <View style={styles.bar}>
-        {/* Decorative matte-glass layer only — never intercepts touches. */}
-        <BlurView
-          pointerEvents="none"
-          intensity={55}
-          tint={scheme === 'dark' ? 'dark' : 'light'}
-          style={StyleSheet.absoluteFill}
-        />
         {routes.map((route: any, i: number) => {
-          const focused = state.index === i;
+          const focused = state?.index === i;
           const Icon = icons[route?.name] ?? Home;
           const label = labels[route?.name] ?? 'Home';
           return (
@@ -55,17 +52,19 @@ function FloatingTabBar({ state, navigation }: any) {
               accessibilityRole="tab"
               accessibilityState={{ selected: focused }}
               accessibilityLabel={label}
-              android_ripple={{ color: colors.lavender, borderless: false }}
               onPress={() => {
-                if (!route?.name) return;
-                const event = navigation.emit({
-                  type: 'tabPress',
-                  target: route.key,
-                  canPreventDefault: true,
-                });
-                if (event.defaultPrevented) return;
-                if (focused) { void refresh(true); return; }
-                navigation.navigate(route.name);
+                try {
+                  if (typeof navigateToTab === 'function' && route?.key) {
+                    navigateToTab(route.key);
+                    return;
+                  }
+                  throw new Error('navigateToTab unavailable');
+                } catch {
+                  try {
+                    const href = hrefs[route?.name];
+                    if (href) router.navigate(href as never);
+                  } catch { /* never crash on a tab tap */ }
+                }
               }}
               style={({ pressed }) => [
                 styles.item,
@@ -89,7 +88,7 @@ function FloatingTabBar({ state, navigation }: any) {
 }
 
 export default function TabsLayout() {
-  const { colors, type } = useTheme();
+  const { colors } = useTheme();
   return (
     <Tabs tabBar={(props) => <FloatingTabBar {...props} />}
       unstable_screenErrorBoundary={ErrorFallback}
@@ -103,11 +102,9 @@ export default function TabsLayout() {
   );
 }
 const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
-  // Normal flow on purpose — see FloatingTabBar note. Transparent so the
-  // scene background shows around the floating bar.
   wrap: { paddingHorizontal: 14, paddingTop: 6, backgroundColor: colors.background },
   bar: {
-    flexDirection: 'row', borderRadius: radius.xl, padding: 6, overflow: 'hidden',
+    flexDirection: 'row', borderRadius: radius.xl, padding: 6,
     backgroundColor: colors.glass, borderWidth: 1,
     borderColor: colors.glassBorder, ...shadow,
   },
