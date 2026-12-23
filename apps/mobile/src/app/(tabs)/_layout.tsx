@@ -18,40 +18,78 @@ const labels: Record<string, string> = {
   index: 'Home', explore: 'Explore', downloads: 'Downloads', favorites: 'Favorites', profile: 'Profile',
 };
 
+/**
+ * Floating glass tab bar.
+ *
+ * IMPORTANT: the wrapper must stay in normal layout flow (no
+ * position:'absolute'). React Navigation renders the custom tabBar inside a
+ * container at the bottom of the screen; if the bar is absolutely positioned
+ * that container collapses to zero height and, on Android, touches landing
+ * outside the collapsed parent's bounds are never delivered to the buttons —
+ * the bar renders but does not respond to taps. Normal flow keeps the
+ * container exactly the bar's size, so every Pressable is tappable.
+ */
 function FloatingTabBar({ state, navigation }: any) {
   const { colors, type, scheme } = useTheme();
   const { refresh } = useStore();
   const styles = makeStyles(colors, type);
   const insets = useSafeAreaInsets();
+  const routes = Array.isArray(state?.routes) ? state.routes : [];
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) }]}>
-      <BlurView intensity={55} tint={scheme === 'dark' ? 'dark' : 'light'} style={styles.bar}>
-        {(Array.isArray(state?.routes) ? state.routes : []).map((route: any, i: number) => {
+    <View style={[styles.wrap, { paddingBottom: Math.max(insets.bottom, 10) }]}>
+      <View style={styles.bar}>
+        {/* Decorative matte-glass layer only — never intercepts touches. */}
+        <BlurView
+          pointerEvents="none"
+          intensity={55}
+          tint={scheme === 'dark' ? 'dark' : 'light'}
+          style={StyleSheet.absoluteFill}
+        />
+        {routes.map((route: any, i: number) => {
           const focused = state.index === i;
           const Icon = icons[route?.name] ?? Home;
           const label = labels[route?.name] ?? 'Home';
           return (
-            <Pressable key={route?.key ?? `tab-${i}`} accessibilityRole="tab" accessibilityState={{ selected: focused }}
+            <Pressable
+              key={route?.key ?? `tab-${i}`}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: focused }}
               accessibilityLabel={label}
+              android_ripple={{ color: colors.lavender, borderless: false }}
               onPress={() => {
                 if (!route?.name) return;
+                const event = navigation.emit({
+                  type: 'tabPress',
+                  target: route.key,
+                  canPreventDefault: true,
+                });
+                if (event.defaultPrevented) return;
                 if (focused) { void refresh(true); return; }
-                try { navigation.navigate(route.name); } catch { /* stay on current tab */ }
+                navigation.navigate(route.name);
               }}
-              style={[styles.item, focused && styles.itemActive]}>
+              style={({ pressed }) => [
+                styles.item,
+                focused && styles.itemActive,
+                pressed && !focused && styles.itemPressed,
+              ]}>
               <Icon size={21} color={focused ? '#fff' : colors.textSecondary} />
-              <Text style={[styles.label, focused && { color: '#fff' }]}>{label}</Text>
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+                style={[styles.label, focused && { color: '#fff' }]}>
+                {label}
+              </Text>
             </Pressable>
           );
         })}
-      </BlurView>
+      </View>
     </View>
   );
 }
 
 export default function TabsLayout() {
   const { colors, type } = useTheme();
-  const styles = makeStyles(colors, type);
   return (
     <Tabs tabBar={(props) => <FloatingTabBar {...props} />}
       unstable_screenErrorBoundary={ErrorFallback}
@@ -65,13 +103,19 @@ export default function TabsLayout() {
   );
 }
 const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
-  wrap: { position: 'absolute', left: 16, right: 16 },
+  // Normal flow on purpose — see FloatingTabBar note. Transparent so the
+  // scene background shows around the floating bar.
+  wrap: { paddingHorizontal: 14, paddingTop: 6, backgroundColor: colors.background },
   bar: {
-    flexDirection: 'row', borderRadius: radius.xl, padding: 7, overflow: 'hidden',
+    flexDirection: 'row', borderRadius: radius.xl, padding: 6, overflow: 'hidden',
     backgroundColor: colors.glass, borderWidth: 1,
     borderColor: colors.glassBorder, ...shadow,
   },
-  item: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: radius.lg, gap: 2 },
+  item: {
+    flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center',
+    paddingVertical: 7, paddingHorizontal: 2, borderRadius: radius.lg, gap: 2,
+  },
   itemActive: { backgroundColor: colors.violet },
-  label: { fontSize: 10, fontWeight: '700', color: colors.textSecondary },
+  itemPressed: { backgroundColor: colors.lavender },
+  label: { fontSize: 10, fontWeight: '700', color: colors.textSecondary, textAlign: 'center' },
 });

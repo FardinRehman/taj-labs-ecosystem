@@ -29,7 +29,7 @@ export default function Settings() {
   const styles = makeStyles(colors, type);
   const { prefs, setPrefs, clearCache, configured, refresh } = useStore();
   const [cleared, setCleared] = useState(false);
-  const version = Constants.expoConfig?.version ?? '1.0.3';
+  const version = Constants.expoConfig?.version ?? '1.0.4';
   const open = (url: string) => openExternalUrl(url);
   return (
     <Screen title="Settings" back tabPad={false}>

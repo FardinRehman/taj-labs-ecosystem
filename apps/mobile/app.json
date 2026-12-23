@@ -2,7 +2,7 @@
   "expo": {
     "name": "TAJ LABS",
     "slug": "taj-labs",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "tajlabs",

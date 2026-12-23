@@ -26,7 +26,7 @@ export function Screen({ title, subtitle, back, children, tabPad = true }: {
       <ScrollView
         contentContainerStyle={{
           paddingTop: insets.top + spacing.md, paddingHorizontal: spacing.lg,
-          paddingBottom: tabPad ? 120 : insets.bottom + spacing.xl,
+          paddingBottom: tabPad ? spacing.xl : insets.bottom + spacing.xl,
         }}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => { void refresh(true).catch(() => undefined); }} tintColor={colors.violet} />}
         showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">

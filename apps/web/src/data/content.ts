@@ -103,7 +103,7 @@ export const seedContent = seedJson as unknown as SharedContent;
 
 export const OWNER_EMAIL = 'fardinrehman63@gmail.com';
 export const APK_PATH = '/downloads/taj-labs.apk';
-export const APK_VERSION = '1.0.3';
+export const APK_VERSION = '1.0.4';
 export const APK_PACKAGE = 'com.tajlabs.app';
 
 const SEED_TIME = '2026-12-23T00:00:00.000Z';
