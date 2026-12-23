@@ -74,7 +74,7 @@ export function Announcements({ createSignal }: { createSignal: number }) {
                 <img src={a.imageUrl} alt="" className="mb-3 h-32 w-full rounded-2xl object-cover" />
               )}
               <div className="flex items-start justify-between gap-2">
-                <h3 className="font-semibold">{a.title}</h3>
+                <h3 className="min-w-0 font-semibold break-words">{a.title}</h3>
                 <Badge tone={statusTone(a.status)}>{a.status}</Badge>
               </div>
               <p className="mt-1 line-clamp-3 text-sm text-taj-muted">{a.description}</p>
@@ -88,11 +88,11 @@ export function Announcements({ createSignal }: { createSignal: number }) {
                 )}
                 <span className="ml-auto flex gap-1">
                   <button aria-label="Edit announcement" onClick={() => setEditing({ ...a })}
-                    className="rounded-lg p-2 text-taj-muted transition hover:bg-white hover:text-taj-ink">
+                    className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-taj-muted transition hover:bg-white hover:text-taj-ink">
                     <Pencil size={15} />
                   </button>
                   <button aria-label="Delete announcement" onClick={() => setDeleting(a)}
-                    className="rounded-lg p-2 text-taj-muted transition hover:bg-red-50 hover:text-red-600">
+                    className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-taj-muted transition hover:bg-red-50 hover:text-red-600">
                     <Trash2 size={15} />
                   </button>
                 </span>

@@ -16,9 +16,12 @@ export default function Collections() {
   const [name, setName] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
+  const collections = Array.isArray(store.collections) ? store.collections : [];
+  const projectsAll = Array.isArray(store.content?.projects) ? store.content.projects : [];
   const create = (value: string) => {
-    if (!value.trim()) return;
-    store.createCollection(value); setName('');
+    if (!String(value ?? '').trim()) return;
+    try { store.createCollection(value); } catch { /* ignore */ }
+    setName('');
   };
   return (
     <Screen title="Collections" subtitle="Organise projects your way — stored on this device." back tabPad={false}>
@@ -40,12 +43,12 @@ export default function Collections() {
         </View>
       </GlassCard>
 
-      {store.collections.length === 0 ? (
+      {collections.length === 0 ? (
         <EmptyState title="No collections yet"
           message="Create one above, then add projects from any project page." />
-      ) : store.collections.map((c) => {
-        const projects = c.projectIds
-          .map((id) => store.content.projects.find((p) => p.id === id)).filter(Boolean);
+      ) : collections.map((c) => {
+        const projects = (Array.isArray(c?.projectIds) ? c.projectIds : [])
+          .map((id) => projectsAll.find((p) => p?.id === id)).filter(Boolean);
         return (
           <View key={c.id} style={{ marginTop: spacing.lg }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -58,9 +61,9 @@ export default function Collections() {
                 </>
               ) : (
                 <>
-                  <Text style={[type.heading, { flex: 1 }]}>{c.name} ({projects.length})</Text>
+                  <Text style={[type.heading, { flex: 1 }]}>{c.name ?? 'Collection'} ({projects.length})</Text>
                   <Pressable hitSlop={10} accessibilityLabel={`Rename ${c.name}`}
-                    onPress={() => { setEditing(c.id); setEditName(c.name); }}>
+                    onPress={() => { setEditing(c.id); setEditName(c.name ?? ''); }}>
                     <Pencil size={18} color={colors.textSecondary} />
                   </Pressable>
                   <Pressable hitSlop={10} accessibilityLabel={`Delete ${c.name}`}

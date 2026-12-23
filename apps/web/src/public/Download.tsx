@@ -32,7 +32,7 @@ const STEPS = [
 ];
 
 export function DownloadPage() {
-  useDocumentTitle('Download TAJ LABS for Android — APK v1.0.0');
+  useDocumentTitle(`Download TAJ LABS for Android — APK v${APK_VERSION}`);
   const { state } = useAdminStore();
   const release = state.releases.find((r) => r.projectId === 'taj-labs' && r.published && r.isLatest)
     ?? state.releases.find((r) => r.projectId === 'taj-labs' && r.published);
@@ -75,7 +75,7 @@ export function DownloadPage() {
                   <BadgeCheck size={13} /> Official build
                 </span>
               </div>
-              <dl className="mt-5 grid grid-cols-2 gap-3 text-sm">
+              <dl className="mt-5 grid grid-cols-2 gap-3 text-sm [&_dd]:break-words">
                 <div className="rounded-2xl bg-white/60 p-3">
                   <dt className="text-xs font-semibold tracking-wide text-taj-muted uppercase">Version</dt>
                   <dd className="mt-0.5 font-semibold text-taj-ink">{APK_VERSION}</dd>

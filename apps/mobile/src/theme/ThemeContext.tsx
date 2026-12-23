@@ -32,7 +32,8 @@ export const useTheme = () => {
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const { prefs, setPrefs } = useStore();
   const system = useColorScheme();
-  const preference: ThemePreference = prefs.theme ?? 'system';
+  const preference: ThemePreference =
+    prefs?.theme === 'light' || prefs?.theme === 'dark' ? prefs.theme : 'system';
   const scheme: ThemeScheme =
     preference === 'system' ? (system === 'dark' ? 'dark' : 'light') : preference;
 

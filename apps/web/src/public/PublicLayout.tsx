@@ -22,7 +22,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
     <div className="taj-atmosphere min-h-screen">
       {/* Floating glass navigation */}
       <header className="sticky top-3 z-40 px-3 pt-[env(safe-area-inset-top)] sm:px-5">
-        <div className="glass mx-auto flex max-w-6xl items-center gap-2 rounded-full py-2 pr-2 pl-3 sm:gap-3 sm:pl-4">
+        <div className="glass mx-auto flex max-w-6xl items-center gap-1.5 rounded-full py-2 pr-2 pl-3 sm:gap-3 sm:pl-4">
           <Link to="/" className="flex items-center gap-2.5" aria-label="TAJ LABS home">
             <LogoMark size={40} />
             <span className="leading-tight">
@@ -49,7 +49,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2 md:ml-0">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 md:ml-0">
             <Link
               to="/admin"
               className="hidden items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-medium text-taj-muted transition hover:bg-white/70 hover:text-taj-ink sm:inline-flex"
@@ -80,7 +80,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 key={item.to}
                 to={item.to}
                 onClick={() => setOpen(false)}
-                className={`block rounded-2xl px-4 py-2.5 text-sm font-medium ${
+                className={`flex min-h-11 items-center rounded-2xl px-4 py-2.5 text-sm font-medium ${
                   isActive(item.to) ? 'bg-taj-lavender text-taj-violet' : 'text-taj-ink hover:bg-white/70'
                 }`}
               >
@@ -108,7 +108,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
                 Manage once. Publish everywhere.
               </p>
             </div>
-            <nav className="grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm sm:gap-x-14" aria-label="Footer">
+            <nav className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-1 text-sm sm:gap-x-14 [&_a]:inline-flex [&_a]:min-h-10 [&_a]:min-w-0 [&_a]:items-center" aria-label="Footer">
               <span className="mb-1 font-semibold text-taj-ink">Explore</span>
               <span className="mb-1 font-semibold text-taj-ink">Legal &amp; help</span>
               <Link to="/projects" className="text-taj-muted hover:text-taj-violet">Projects</Link>

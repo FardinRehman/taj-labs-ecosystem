@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
 import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, Text, View } from 'react-native';
 import { LogoFull, WaveBackground } from '../components/ui';
+import { safeReplace } from '../lib/safe';
 import { useStore } from '../store/AppStore';
 import { spacing, type Palette, type TypeScale } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeContext';
@@ -18,7 +18,7 @@ export default function Splash() {
   useEffect(() => {
     if (!ready) return;
     const t = setTimeout(() => {
-      router.replace(onboardingComplete ? '/(tabs)' : '/onboarding');
+      safeReplace(onboardingComplete ? '/(tabs)' : '/onboarding');
     }, 900);
     return () => clearTimeout(t);
   }, [ready, onboardingComplete]);

@@ -1,9 +1,9 @@
 import Constants from 'expo-constants';
-import * as Linking from 'expo-linking';
 import React, { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Screen } from '../components/Screen';
 import { Chip, GlassCard, LogoFull } from '../components/ui';
+import { openExternalUrl } from '../lib/safe';
 import { useStore } from '../store/AppStore';
 import { spacing, type Palette, type TypeScale } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeContext';
@@ -29,9 +29,8 @@ export default function Settings() {
   const styles = makeStyles(colors, type);
   const { prefs, setPrefs, clearCache, configured, refresh } = useStore();
   const [cleared, setCleared] = useState(false);
-  const version = Constants.expoConfig?.version ?? '1.0.0';
-  const open = (url: string) => Linking.openURL(url).catch(() =>
-    Alert.alert('Could not open link', url));
+  const version = Constants.expoConfig?.version ?? '1.0.1';
+  const open = (url: string) => openExternalUrl(url);
   return (
     <Screen title="Settings" back tabPad={false}>
       <Text style={styles.groupLabel}>PREFERENCES</Text>
@@ -51,11 +50,11 @@ export default function Settings() {
           </View>
         </View>
         <Row label="Notifications" detail="Release and announcement alerts"
-          right={<Switch value={prefs.notifications} trackColor={{ true: colors.violet }}
+          right={<Switch value={Boolean(prefs?.notifications)} trackColor={{ true: colors.violet }}
             onValueChange={(v) => setPrefs({ notifications: v })} />} />
         <Row label="Preview content"
           detail="Off by default. Shows clearly-labelled sample projects so you can see the design populated before the backend is connected."
-          right={<Switch value={prefs.previewContent} trackColor={{ true: colors.violet }}
+          right={<Switch value={Boolean(prefs?.previewContent)} trackColor={{ true: colors.violet }}
             onValueChange={(v) => setPrefs({ previewContent: v })} />} />
       </GlassCard>
 
@@ -64,9 +63,13 @@ export default function Settings() {
         <Row label="Backend connection"
           detail={configured ? 'Appwrite configured — published content syncs from the Admin Control Center.'
             : 'Appwrite not configured yet. Add the public EXPO_PUBLIC_ values from .env.example.'} />
-        <Row label="Refresh content" onPress={refresh} />
+        <Row label="Refresh content" onPress={() => { void refresh().catch(() => undefined); }} />
         <Row label="Clear local cache" detail={cleared ? 'Cache cleared.' : 'Removes cached project metadata on this device.'}
-          onPress={async () => { await clearCache(); setCleared(true); }} />
+          onPress={() => {
+            clearCache()
+              .then(() => setCleared(true))
+              .catch(() => Alert.alert('Could not clear cache', 'Please try again.'));
+          }} />
       </GlassCard>
 
       <Text style={styles.groupLabel}>ABOUT TAJ LABS</Text>

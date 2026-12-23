@@ -1,12 +1,12 @@
-import { router } from 'expo-router';
 import { Compass, Layers, Sparkles } from 'lucide-react-native';
 import React, { useRef, useState } from 'react';
 import {
-  Dimensions, FlatList, Pressable, StyleSheet, Text, View,
+  FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions,
   type NativeScrollEvent, type NativeSyntheticEvent,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassCard, Logo, PrimaryButton, WaveBackground } from '../components/ui';
+import { safeReplace } from '../lib/safe';
 import { useStore } from '../store/AppStore';
 import { radius, spacing, type Palette, type TypeScale } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeContext';
@@ -16,7 +16,6 @@ const pages = [
   { icon: Layers, title: 'Everything in One Place', body: 'Discover project features, documentation, screenshots and technologies.' },
   { icon: Sparkles, title: 'Stay Updated', body: 'Follow releases, explore updates and download the latest versions.' },
 ];
-const { width } = Dimensions.get('window');
 
 export default function Onboarding() {
   const { colors, type } = useTheme();
@@ -25,9 +24,25 @@ export default function Onboarding() {
   const insets = useSafeAreaInsets();
   const [page, setPage] = useState(0);
   const list = useRef<FlatList>(null);
-  const finish = () => { completeOnboarding(); router.replace('/(tabs)'); };
-  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
-    setPage(Math.round(e.nativeEvent.contentOffset.x / width));
+  const { width } = useWindowDimensions();
+  const finish = () => {
+    try { completeOnboarding(); } catch { /* still enter the app */ }
+    safeReplace('/(tabs)');
+  };
+  const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const x = e?.nativeEvent?.contentOffset?.x ?? 0;
+    const next = width > 0 ? Math.round(x / width) : 0;
+    setPage(Math.min(pages.length - 1, Math.max(0, next)));
+  };
+  const goNext = () => {
+    const next = Math.min(pages.length - 1, page + 1);
+    try {
+      list.current?.scrollToIndex({ index: next, animated: true });
+    } catch {
+      try { list.current?.scrollToOffset({ offset: next * width, animated: true }); } catch { /* ignore */ }
+    }
+    setPage(next);
+  };
   return (
     <View style={{ flex: 1, paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.lg }}>
       <WaveBackground />
@@ -37,6 +52,10 @@ export default function Onboarding() {
       </View>
       <FlatList ref={list} data={pages} horizontal pagingEnabled showsHorizontalScrollIndicator={false}
         keyExtractor={(p) => p.title} onMomentumScrollEnd={onScroll}
+        getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
+        onScrollToIndexFailed={(info) => {
+          try { list.current?.scrollToOffset({ offset: info.index * width, animated: true }); } catch { /* ignore */ }
+        }}
         renderItem={({ item }) => (
           <View style={{ width, paddingHorizontal: spacing.lg, justifyContent: 'center' }}>
             <GlassCard style={styles.card}>
@@ -51,9 +70,7 @@ export default function Onboarding() {
       </View>
       <View style={{ paddingHorizontal: spacing.lg }}>
         <PrimaryButton label={page === pages.length - 1 ? 'Get Started' : 'Continue'}
-          onPress={() => page === pages.length - 1
-            ? finish()
-            : list.current?.scrollToIndex({ index: page + 1, animated: true })} />
+          onPress={() => (page === pages.length - 1 ? finish() : goNext())} />
         <Text style={[type.secondary, { textAlign: 'center', marginTop: spacing.sm }]}>
           No account needed to explore, favourite or download.
         </Text>

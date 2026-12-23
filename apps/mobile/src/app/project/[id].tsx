@@ -1,33 +1,35 @@
-import * as Linking from 'expo-linking';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import {
   Check, Download, ExternalLink, FolderPlus, GitBranch, Heart, Monitor,
   Share2, Smartphone, X,
 } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import {
-  Alert, Dimensions, Image, Modal, Pressable, ScrollView, Share,
-  StyleSheet, Text, View,
+  Alert, Modal, Pressable, ScrollView, Share,
+  StyleSheet, Text, View, useWindowDimensions,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from '../../components/Screen';
 import {
-  Chip, EmptyState, GlassCard, Logo, ProjectArtwork, SectionHeader, formatDate,
+  Chip, EmptyState, GlassCard, Logo, ProjectArtwork, SafeImage, SectionHeader, formatDate,
 } from '../../components/ui';
+import { openExternalUrl, safePress, safeReplace, safePush } from '../../lib/safe';
 import { useStore } from '../../store/AppStore';
 import { radius, spacing, type Palette, type TypeScale } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
 import type { ReleaseFile } from '../../types';
 
-const { width } = Dimensions.get('window');
 
 export default function ProjectDetails() {
   const { colors, type } = useTheme();
   const styles = makeStyles(colors, type);
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id?: string | string[] }>();
+  const id = Array.isArray(params?.id) ? params.id[0] : params?.id;
   const store = useStore();
-  const { content } = store;
-  const project = content.projects.find((p) => p.id === id);
+  const content = store.content ?? { projects: [], categories: [], technologies: [], releases: [], screenshots: [], announcements: [] };
+  const projects = Array.isArray(content.projects) ? content.projects : [];
+  const project = id ? projects.find((p) => p?.id === id) : undefined;
+  const { width } = useWindowDimensions();
   const [viewer, setViewer] = useState<number | null>(null);
   const [downloading, setDownloading] = useState('');
   const insets = useSafeAreaInsets();
@@ -39,16 +41,24 @@ export default function ProjectDetails() {
       <Screen title="Project" back tabPad={false}>
         <EmptyState title="Project not available"
           message="This project may not be published yet, or the content has not loaded. Pull down to refresh."
-          actionLabel="Back to Explore" onAction={() => router.replace('/(tabs)/explore')} />
+          actionLabel="Back to Explore" onAction={() => safeReplace('/(tabs)/explore')} />
       </Screen>
     );
   }
-  const category = content.categories.find((c) => c.id === project.categoryId)?.name;
-  const techs = content.technologies.filter((t) => project.technologyIds.includes(t.id));
-  const shots = content.screenshots.filter((s) => s.projectId === project.id);
-  const releases = content.releases.filter((r) => r.projectId === project.id)
-    .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate));
-  const latest = releases.find((r) => r.isLatest) ?? releases[0];
+  const category = (Array.isArray(content.categories) ? content.categories : [])
+    .find((c) => c?.id === project.categoryId)?.name;
+  const techIds = Array.isArray(project.technologyIds) ? project.technologyIds : [];
+  const techs = (Array.isArray(content.technologies) ? content.technologies : [])
+    .filter((t) => t && techIds.includes(t.id));
+  const shots = (Array.isArray(content.screenshots) ? content.screenshots : [])
+    .filter((s) => s?.projectId === project.id);
+  const releases = (Array.isArray(content.releases) ? content.releases : [])
+    .filter((r) => r?.projectId === project.id)
+    .sort((a, b) => (b?.releaseDate ?? '').localeCompare(a?.releaseDate ?? ''));
+  const platforms = Array.isArray(project.supportedPlatforms) ? project.supportedPlatforms : [];
+  const collections = Array.isArray(store.collections) ? store.collections : [];
+  const latest = releases.find((r) => r?.isLatest) ?? releases[0];
+  const latestFiles = latest && Array.isArray(latest.files) ? latest.files : [];
 
   const download = async (file: ReleaseFile) => {
     setDownloading(file.id);
@@ -59,10 +69,14 @@ export default function ProjectDetails() {
       Alert.alert('Download not started', e instanceof Error ? e.message : 'Please try again.');
     } finally { setDownloading(''); }
   };
-  const share = () => Share.share({
-    title: project.name,
-    message: `${project.name} on TAJ LABS — ${project.shortDescription}${project.websiteUrl ? `\n${project.websiteUrl}` : ''}`,
-  }).catch(() => undefined);
+  const share = () => {
+    try {
+      Share.share({
+        title: project.name ?? 'TAJ LABS',
+        message: `${project.name ?? 'TAJ LABS'} on TAJ LABS — ${project.shortDescription ?? ''}${project.websiteUrl ? `\n${project.websiteUrl}` : ''}`,
+      }).catch(() => undefined);
+    } catch { /* share sheet unavailable: stay in the app */ }
+  };
 
   return (
     <Screen back tabPad={false}>
@@ -70,10 +84,10 @@ export default function ProjectDetails() {
       <View style={{ flexDirection: 'row', gap: spacing.md, marginTop: spacing.md, alignItems: 'flex-start' }}>
         <Logo size={56} />
         <View style={{ flex: 1 }}>
-          <Text style={type.title}>{project.name}</Text>
-          <Text style={type.secondary}>{project.shortDescription}</Text>
+          <Text style={type.title}>{project.name || 'TAJ LABS project'}</Text>
+          <Text style={type.secondary}>{project.shortDescription ?? ''}</Text>
         </View>
-        <Pressable onPress={() => store.toggleFavorite(project.id)} hitSlop={10}
+        <Pressable onPress={safePress(() => store.toggleFavorite(project.id))} hitSlop={10}
           accessibilityLabel="Toggle favorite">
           <Heart size={26} color={store.isFavorite(project.id) ? colors.violet : colors.textSecondary}
             fill={store.isFavorite(project.id) ? colors.violet : 'transparent'} />
@@ -87,7 +101,7 @@ export default function ProjectDetails() {
         {project.sample ? <Chip label="Sample preview content" /> : null}
         {category ? <Chip label={category} /> : null}
         <Chip label={project.status === 'published' ? 'Published' : project.status} />
-        {project.supportedPlatforms.map((p) => <Chip key={p} label={p} />)}
+        {platforms.map((p) => <Chip key={String(p)} label={String(p)} />)}
         {project.latestVersion ? <Chip label={`v${project.latestVersion}`} /> : null}
         {project.updatedAt ? <Chip label={`Updated ${formatDate(project.updatedAt)}`} /> : null}
       </View>
@@ -98,15 +112,9 @@ export default function ProjectDetails() {
           <ScrollView horizontal showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: spacing.md }}>
             {shots.map((s, i) => (
-              <Pressable key={s.id} onPress={() => setViewer(i)}>
-                {s.imageUrl
-                  ? <Image source={{ uri: s.imageUrl }} style={styles.shot} resizeMode="cover" />
-                  : (
-                    <View style={[styles.shot, styles.shotPlaceholder]}>
-                      <Logo size={48} />
-                      <Text style={type.secondary}>{s.caption || 'Screenshot'}</Text>
-                    </View>
-                  )}
+              <Pressable key={s.id ?? `shot-${i}`} onPress={() => setViewer(i)}>
+                <SafeImage uri={s.imageUrl} style={styles.shot} resizeMode="cover"
+                  accessibilityLabel={s.caption || 'Project screenshot'} logoSize={48} />
               </Pressable>
             ))}
           </ScrollView>
@@ -124,8 +132,8 @@ export default function ProjectDetails() {
         <>
           <SectionHeader title="Features" />
           <GlassCard style={{ padding: spacing.md, gap: 8 }}>
-            {project.features.split('\n').filter(Boolean).map((f) => (
-              <View key={f} style={{ flexDirection: 'row', gap: 8 }}>
+            {String(project.features).split('\n').filter(Boolean).map((f, i) => (
+              <View key={`${f}-${i}`} style={{ flexDirection: 'row', gap: 8 }}>
                 <Check size={18} color={colors.success} />
                 <Text style={[type.body, { flex: 1 }]}>{f}</Text>
               </View>
@@ -155,20 +163,20 @@ export default function ProjectDetails() {
           <SectionHeader title="Links" />
           <View style={{ gap: spacing.sm }}>
             {project.githubUrl ? (
-              <GlassCard onPress={() => Linking.openURL(project.githubUrl)} style={styles.linkRow}>
+              <GlassCard onPress={() => openExternalUrl(project.githubUrl)} style={styles.linkRow}>
                 <GitBranch size={20} color={colors.text} />
                 <Text style={[type.body, { flex: 1 }]}>GitHub repository</Text>
                 <ExternalLink size={17} color={colors.textSecondary} />
               </GlassCard>
             ) : null}
             {project.documentationUrl ? (
-              <GlassCard onPress={() => Linking.openURL(project.documentationUrl)} style={styles.linkRow}>
+              <GlassCard onPress={() => openExternalUrl(project.documentationUrl)} style={styles.linkRow}>
                 <ExternalLink size={20} color={colors.text} />
                 <Text style={[type.body, { flex: 1 }]}>Documentation</Text>
               </GlassCard>
             ) : null}
             {project.websiteUrl ? (
-              <GlassCard onPress={() => Linking.openURL(project.websiteUrl)} style={styles.linkRow}>
+              <GlassCard onPress={() => openExternalUrl(project.websiteUrl)} style={styles.linkRow}>
                 <ExternalLink size={20} color={colors.text} />
                 <Text style={[type.body, { flex: 1 }]}>Website</Text>
               </GlassCard>
@@ -178,9 +186,9 @@ export default function ProjectDetails() {
       ) : null}
 
       <SectionHeader title="Download" />
-      {latest && latest.files.length > 0 ? (
+      {latest && latestFiles.length > 0 ? (
         <View style={{ gap: spacing.sm }}>
-          {latest.files.map((file) => (
+          {latestFiles.map((file) => (
             <GlassCard key={file.id} style={styles.fileRow}>
               {file.platform === 'Android'
                 ? <Smartphone size={22} color={colors.violet} />
@@ -209,24 +217,28 @@ export default function ProjectDetails() {
       )}
 
       <SectionHeader title="Add to Collection" actionLabel="Manage"
-        onAction={() => router.push('/collections')} />
-      {store.collections.length === 0 ? (
+        onAction={() => safePush('/collections')} />
+      {collections.length === 0 ? (
         <Text style={type.secondary}>Create a collection from the Profile tab to organise projects.</Text>
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {store.collections.map((c) => (
-            <Chip key={c.id}
-              label={`${c.projectIds.includes(project.id) ? '✓ ' : ''}${c.name}`}
-              active={c.projectIds.includes(project.id)}
-              onPress={() => store.toggleInCollection(c.id, project.id)} />
-          ))}
+          {collections.map((c) => {
+            const ids = Array.isArray(c?.projectIds) ? c.projectIds : [];
+            const included = ids.includes(project.id);
+            return (
+              <Chip key={c.id}
+                label={`${included ? '✓ ' : ''}${c.name ?? 'Collection'}`}
+                active={included}
+                onPress={() => store.toggleInCollection(c.id, project.id)} />
+            );
+          })}
         </View>
       )}
 
       {releases.length > 0 ? (
         <>
           <SectionHeader title="Release History" actionLabel="All releases"
-            onAction={() => router.push('/releases')} />
+            onAction={() => safePush('/releases')} />
           <View style={{ gap: spacing.sm }}>
             {releases.map((r) => (
               <GlassCard key={r.id} style={{ padding: spacing.md, gap: 4 }}>
@@ -234,7 +246,7 @@ export default function ProjectDetails() {
                   <Text style={type.heading}>v{r.version}{r.isLatest ? ' · Latest' : ''}</Text>
                   <Text style={type.secondary}>{formatDate(r.releaseDate)}</Text>
                 </View>
-                <Text style={type.body}>{r.releaseTitle}</Text>
+                <Text style={type.body}>{r.releaseTitle ?? ''}</Text>
                 {r.changelog ? <Text style={type.secondary}>{r.changelog}</Text> : null}
               </GlassCard>
             ))}
@@ -249,17 +261,12 @@ export default function ProjectDetails() {
             <X size={26} color="#fff" />
           </Pressable>
           <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false}
-            contentOffset={{ x: (viewer ?? 0) * width, y: 0 }}>
-            {shots.map((s) => (
-              <View key={s.id} style={{ width, alignItems: 'center', justifyContent: 'center', padding: spacing.lg }}>
-                {s.imageUrl
-                  ? <Image source={{ uri: s.imageUrl }} style={styles.viewerImage} resizeMode="contain" />
-                  : (
-                    <View style={[styles.viewerImage, styles.shotPlaceholder]}>
-                      <Logo size={72} />
-                      <Text style={type.secondary}>{s.caption || 'Screenshot'}</Text>
-                    </View>
-                  )}
+            contentOffset={{ x: Math.min(Math.max(viewer ?? 0, 0), Math.max(shots.length - 1, 0)) * width, y: 0 }}>
+            {shots.map((s, i) => (
+              <View key={s.id ?? `viewer-${i}`} style={{ width, alignItems: 'center', justifyContent: 'center', padding: spacing.lg }}>
+                <SafeImage uri={s.imageUrl}
+                  style={[styles.viewerImage, { width: Math.max(width - 48, 120) }]}
+                  resizeMode="contain" accessibilityLabel={s.caption || 'Project screenshot'} logoSize={72} />
                 {s.caption ? <Text style={{ color: '#fff', marginTop: spacing.md }}>{s.caption}</Text> : null}
               </View>
             ))}
@@ -280,5 +287,5 @@ const makeStyles = (colors: Palette, type: TypeScale) => StyleSheet.create({
   },
   viewer: { flex: 1, backgroundColor: 'rgba(10,10,18,0.96)' },
   viewerClose: { alignSelf: 'flex-end', padding: spacing.lg },
-  viewerImage: { width: width - 48, height: 520, borderRadius: radius.lg },
+  viewerImage: { height: 520, borderRadius: radius.lg },
 });

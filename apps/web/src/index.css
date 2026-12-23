@@ -100,15 +100,41 @@ textarea {
   outline: none;
 }
 
+/* Visible keyboard focus everywhere (mouse/touch unaffected). */
+:focus-visible {
+  outline: 2px solid var(--color-taj-blue);
+  outline-offset: 2px;
+}
+.field:focus-visible {
+  outline: none;
+}
+
 .field {
   width: 100%;
+  min-height: 2.75rem; /* 44px tap target */
   border-radius: 0.75rem;
   border: 1px solid rgba(18, 150, 232, 0.28);
   background: rgba(255, 255, 255, 0.85);
-  padding: 0.55rem 0.8rem;
-  font-size: 0.875rem;
+  padding: 0.65rem 0.8rem;
+  /* 16px on phones stops iOS Safari auto-zooming on focus. */
+  font-size: 1rem;
+  line-height: 1.35;
   color: var(--color-taj-ink);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+@media (min-width: 640px) {
+  .field {
+    font-size: 0.875rem;
+  }
+}
+.field[readonly] {
+  background: rgba(227, 240, 255, 0.55);
+  color: var(--color-taj-muted);
+  cursor: default;
+}
+.field:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 .field:focus {
   border-color: #0b5ed7;
@@ -315,3 +341,29 @@ textarea {
   padding: 4%;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
+
+/* Semantic light surfaces -> readable translucent tints on dark glass.
+   (Error/success/warning banners and badges were near-white in dark mode.) */
+:root[data-theme='dark'] .bg-red-50 { background-color: rgba(220, 38, 38, 0.16); }
+:root[data-theme='dark'] .hover\:bg-red-50:hover,
+:root[data-theme='dark'] .hover\:bg-red-100:hover { background-color: rgba(220, 38, 38, 0.24); }
+:root[data-theme='dark'] .text-red-600,
+:root[data-theme='dark'] .text-red-700 { color: #fca5a5; }
+:root[data-theme='dark'] .border-red-100,
+:root[data-theme='dark'] .border-red-200 { border-color: rgba(252, 165, 165, 0.35); }
+:root[data-theme='dark'] .bg-emerald-50 { background-color: rgba(16, 185, 129, 0.16); }
+:root[data-theme='dark'] .text-emerald-600,
+:root[data-theme='dark'] .text-emerald-700,
+:root[data-theme='dark'] .text-emerald-800 { color: #6ee7b7; }
+:root[data-theme='dark'] .border-emerald-200 { border-color: rgba(110, 231, 183, 0.35); }
+:root[data-theme='dark'] .bg-amber-50,
+:root[data-theme='dark'] .bg-amber-50\/80 { background-color: rgba(245, 158, 11, 0.16); }
+:root[data-theme='dark'] .text-amber-600,
+:root[data-theme='dark'] .text-amber-800 { color: #fcd34d; }
+:root[data-theme='dark'] .border-amber-200\/70 { border-color: rgba(252, 211, 77, 0.35); }
+:root[data-theme='dark'] .bg-blue-50 { background-color: rgba(18, 150, 232, 0.18); }
+:root[data-theme='dark'] .field[readonly] { background: rgba(18, 50, 92, 0.55); }
+:root[data-theme='dark'] .divide-white\/70 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(140, 190, 255, 0.16);
+}
+:root[data-theme='dark'] .border-white\/70 { border-color: rgba(140, 190, 255, 0.2); }

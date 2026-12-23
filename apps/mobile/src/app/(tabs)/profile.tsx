@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import {
   Bell, ChevronRight, FolderHeart, Heart, Info, Megaphone, MessageSquarePlus, Moon, Settings, Sun,
 } from 'lucide-react-native';
@@ -6,6 +5,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/Screen';
 import { GlassCard, Logo } from '../../components/ui';
+import { safePush } from '../../lib/safe';
 import { useStore } from '../../store/AppStore';
 import { spacing, type Palette, type TypeScale } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
@@ -13,7 +13,10 @@ import { useTheme } from '../../theme/ThemeContext';
 export default function Profile() {
   const { colors, type, scheme, setPreference } = useTheme();
   const styles = makeStyles(colors, type);
-  const { favorites, collections, downloads } = useStore();
+  const store = useStore();
+  const favorites = Array.isArray(store.favorites) ? store.favorites : [];
+  const collections = Array.isArray(store.collections) ? store.collections : [];
+  const downloads = Array.isArray(store.downloads) ? store.downloads : [];
   const rows = [
     { icon: Heart, label: 'Favorites', detail: `${favorites.length} saved`, route: '/(tabs)/favorites' },
     { icon: FolderHeart, label: 'Collections', detail: `${collections.length} collections`, route: '/collections' },
@@ -51,7 +54,7 @@ export default function Profile() {
       </GlassCard>
       <View style={{ gap: spacing.sm, marginTop: spacing.lg }}>
         {rows.map((r) => (
-          <GlassCard key={r.label} onPress={() => router.push(r.route as never)} style={styles.row}>
+          <GlassCard key={r.label} onPress={() => safePush(r.route)} style={styles.row}>
             <View style={styles.iconWrap}><r.icon size={20} color={colors.violet} /></View>
             <View style={{ flex: 1 }}>
               <Text style={type.heading}>{r.label}</Text>

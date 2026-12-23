@@ -95,7 +95,7 @@ export function Shell({
             <button
               onClick={() => setDrawerOpen(false)}
               aria-label="Close menu"
-              className="rounded-full p-1.5 text-taj-muted hover:bg-white lg:hidden"
+              className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-taj-muted hover:bg-white lg:hidden"
             >
               <X size={18} />
             </button>
@@ -114,7 +114,7 @@ export function Shell({
                 onNavigate(id);
                 setDrawerOpen(false);
               }}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+              className={`flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                 active
                   ? 'taj-gradient text-white shadow-[0_8px_20px_rgba(11, 94, 215,0.35)]'
                   : 'text-taj-muted hover:bg-white/70 hover:text-taj-ink'
@@ -138,7 +138,10 @@ export function Shell({
             {isAppwriteConfigured ? (
               <Badge tone="green">Appwrite connected</Badge>
             ) : (
-              <Badge tone="amber">Local mode — Appwrite not configured</Badge>
+              <>
+                <Badge tone="amber">Local mode</Badge>
+                <span className="mt-1 block">Appwrite sync not configured yet.</span>
+              </>
             )}
           </p>
           <button
@@ -189,7 +192,7 @@ export function Shell({
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Topbar */}
-        <header className="glass-soft relative z-30 m-2 mb-0 flex items-center gap-2 rounded-3xl px-3 py-2.5 sm:m-3 sm:mb-0 sm:gap-3 sm:px-4 sm:py-3">
+        <header className="glass-soft relative z-30 m-2 mb-0 flex flex-wrap items-center gap-2 rounded-3xl px-3 py-2.5 sm:m-3 sm:mb-0 sm:flex-nowrap sm:gap-3 sm:px-4 sm:py-3">
           <button
             onClick={() => setDrawerOpen(true)}
             aria-label="Open menu"
@@ -198,7 +201,7 @@ export function Shell({
             <Menu size={20} />
           </button>
 
-          <div className="relative min-w-0 flex-1 sm:max-w-md">
+          <div className="relative order-last min-w-0 basis-full sm:order-none sm:basis-auto sm:flex-1 sm:max-w-md">
             <Search size={16} className="absolute top-1/2 left-3 -translate-y-1/2 text-taj-muted" />
             <input
               className="field pl-9"
@@ -216,7 +219,7 @@ export function Shell({
                       onNavigate(r.section);
                       setQuery('');
                     }}
-                    className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm hover:bg-white"
+                    className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-white"
                   >
                     <span className="truncate">{r.label}</span>
                     <Badge>{r.kind}</Badge>
@@ -242,7 +245,7 @@ export function Shell({
                         onQuickCreate(item.section);
                         setQuickOpen(false);
                       }}
-                      className="w-full rounded-xl px-3 py-2 text-left text-sm hover:bg-white"
+                      className="flex min-h-11 w-full items-center rounded-xl px-3 py-2 text-left text-sm hover:bg-white"
                     >
                       {item.label}
                     </button>
@@ -255,7 +258,7 @@ export function Shell({
               <button
                 aria-label="Notifications"
                 onClick={() => setBellOpen((o) => !o)}
-                className="relative rounded-xl bg-white/75 p-2.5 text-taj-muted shadow-sm transition hover:bg-white hover:text-taj-ink"
+                className="relative flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-white/75 text-taj-muted shadow-sm transition hover:bg-white hover:text-taj-ink"
               >
                 <Bell size={18} />
                 {unread > 0 && (
@@ -265,7 +268,7 @@ export function Shell({
                 )}
               </button>
               {bellOpen && (
-                <div className="glass absolute right-0 mt-2 max-h-96 w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl p-2">
+                <div className="glass absolute right-0 mt-2 max-h-[min(24rem,70dvh)] w-[min(20rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl p-2">
                   <div className="flex items-center justify-between px-2 py-1.5">
                     <span className="text-sm font-semibold">Notifications</span>
                     {state.notifications.length > 0 && (
@@ -318,7 +321,7 @@ export function Shell({
             <div className="relative">
               <button
                 onClick={() => setAvatarOpen((o) => !o)}
-                className="flex items-center gap-2 rounded-xl bg-white/75 py-1.5 pr-2.5 pl-1.5 shadow-sm transition hover:bg-white"
+                className="flex min-h-11 items-center gap-2 rounded-xl bg-white/75 py-1.5 pr-2.5 pl-1.5 shadow-sm transition hover:bg-white"
                 aria-label="Account menu"
               >
                 <span className="taj-gradient flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold text-white">
@@ -336,13 +339,13 @@ export function Shell({
                       onNavigate('settings');
                       setAvatarOpen(false);
                     }}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-white"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-white"
                   >
                     <Settings size={16} /> Account &amp; Settings
                   </button>
                   <button
                     onClick={onLogout}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
+                    className="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50"
                   >
                     <LogOut size={16} /> Log out
                   </button>

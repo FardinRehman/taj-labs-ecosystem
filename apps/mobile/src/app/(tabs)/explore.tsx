@@ -24,15 +24,16 @@ export default function Explore() {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const filtered = content.projects.filter((p) =>
-      (!q || `${p.name} ${p.shortDescription}`.toLowerCase().includes(q)) &&
+    const all = Array.isArray(content?.projects) ? content.projects : [];
+    const filtered = all.filter((p) => p &&
+      (!q || `${p.name ?? ''} ${p.shortDescription ?? ''}`.toLowerCase().includes(q)) &&
       (categoryId === 'all' || p.categoryId === categoryId) &&
-      (technologyId === 'all' || p.technologyIds.includes(technologyId)) &&
-      (platform === 'All' || p.supportedPlatforms.includes(platform)));
+      (technologyId === 'all' || (Array.isArray(p.technologyIds) && p.technologyIds.includes(technologyId))) &&
+      (platform === 'All' || (Array.isArray(p.supportedPlatforms) && p.supportedPlatforms.includes(platform))));
     return [...filtered].sort((a, b) =>
-      sort === 'Name A–Z' ? a.name.localeCompare(b.name)
-        : sort === 'Featured first' ? Number(b.featured) - Number(a.featured)
-        : b.updatedAt.localeCompare(a.updatedAt));
+      sort === 'Name A–Z' ? (a.name ?? '').localeCompare(b.name ?? '')
+        : sort === 'Featured first' ? Number(Boolean(b.featured)) - Number(Boolean(a.featured))
+        : (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
   }, [content.projects, query, categoryId, technologyId, platform, sort]);
 
   const filterRow = (children: React.ReactNode) => (
@@ -46,11 +47,11 @@ export default function Explore() {
       <View style={{ marginTop: spacing.md, gap: 2 }}>
         {filterRow(<>
           <Chip label="All categories" active={categoryId === 'all'} onPress={() => setCategoryId('all')} />
-          {content.categories.map((c) => (
+          {(Array.isArray(content?.categories) ? content.categories : []).map((c) => (
             <Chip key={c.id} label={c.name} active={categoryId === c.id} onPress={() => setCategoryId(c.id)} />
           ))}
         </>)}
-        {content.technologies.length > 0 ? filterRow(<>
+        {(Array.isArray(content?.technologies) && content.technologies.length > 0) ? filterRow(<>
           <Chip label="All technologies" active={technologyId === 'all'} onPress={() => setTechnologyId('all')} />
           {content.technologies.map((t) => (
             <Chip key={t.id} label={t.name} active={technologyId === t.id} onPress={() => setTechnologyId(t.id)} />
@@ -75,14 +76,14 @@ export default function Explore() {
         </Pressable>
       </View>
 
-      {loading && content.projects.length === 0 ? (
+      {loading && (content?.projects?.length ?? 0) === 0 ? (
         <View style={{ gap: spacing.md }}><SkeletonCard /><SkeletonCard /></View>
       ) : results.length === 0 ? (
         <EmptyState title="Nothing found"
-          message={content.projects.length === 0
+          message={(content?.projects?.length ?? 0) === 0
             ? 'No projects have been published yet. Published projects will appear here automatically.'
             : 'No projects match your search and filters. Try widening them.'}
-          actionLabel={content.projects.length ? 'Clear filters' : undefined}
+          actionLabel={content?.projects?.length ? 'Clear filters' : undefined}
           onAction={() => { setQuery(''); setCategoryId('all'); setTechnologyId('all'); setPlatform('All'); }} />
       ) : grid ? (
         <View style={styles.grid}>

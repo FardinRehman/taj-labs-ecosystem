@@ -64,15 +64,15 @@ export function Categories() {
                     update({ categories: state.categories.map((x) => x.id === c.id ? { ...x, visible: !x.visible, updatedAt: nowIso() } : x) });
                     log(c.visible ? 'Category hidden' : 'Category shown', c.name);
                   }}
-                  className="rounded-lg p-2 text-taj-muted transition hover:bg-white hover:text-taj-ink">
+                  className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-taj-muted transition hover:bg-white hover:text-taj-ink">
                   {c.visible ? <Eye size={16} /> : <EyeOff size={16} />}
                 </button>
                 <button aria-label="Edit category" onClick={() => setEditing({ ...c })}
-                  className="rounded-lg p-2 text-taj-muted transition hover:bg-white hover:text-taj-ink">
+                  className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-taj-muted transition hover:bg-white hover:text-taj-ink">
                   <Pencil size={16} />
                 </button>
                 <button aria-label="Delete category" onClick={() => setDeleting(c)}
-                  className="rounded-lg p-2 text-taj-muted transition hover:bg-red-50 hover:text-red-600">
+                  className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-taj-muted transition hover:bg-red-50 hover:text-red-600">
                   <Trash2 size={16} />
                 </button>
               </li>
@@ -170,14 +170,14 @@ export function Technologies() {
         <div className="flex flex-wrap gap-2">
           {state.technologies.map((t) => (
             <span key={t.id}
-              className="group inline-flex items-center gap-2 rounded-full bg-white/75 py-1.5 pr-2 pl-4 text-sm font-medium shadow-sm">
+              className="group inline-flex items-center gap-1 rounded-full bg-white/75 py-1 pr-1.5 pl-4 text-sm font-medium shadow-sm">
               {t.name}
               <button aria-label={`Edit ${t.name}`} onClick={() => setEditing({ ...t })}
-                className="rounded-full p-1 text-taj-muted transition hover:bg-taj-lavender hover:text-taj-violet">
+                className="flex min-h-9 min-w-9 items-center justify-center rounded-full text-taj-muted transition hover:bg-taj-lavender hover:text-taj-violet">
                 <Pencil size={13} />
               </button>
               <button aria-label={`Delete ${t.name}`} onClick={() => setDeleting(t)}
-                className="rounded-full p-1 text-taj-muted transition hover:bg-red-50 hover:text-red-600">
+                className="flex min-h-9 min-w-9 items-center justify-center rounded-full text-taj-muted transition hover:bg-red-50 hover:text-red-600">
                 <Trash2 size={13} />
               </button>
             </span>

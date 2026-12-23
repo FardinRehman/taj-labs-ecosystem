@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Download, Rocket, Search } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Download, ExternalLink, Github, Rocket, Search } from 'lucide-react';
 import { Link, useDocumentTitle } from '../app/router';
 import { images } from '../assets/images';
 import { useAdminStore } from '../hooks/useAdminStore';
@@ -35,7 +35,7 @@ export function ProjectsPage() {
           body="Published projects only — the same catalogue the Android app shows. Drafts and archived work stay private in the Admin Control Center."
         />
 
-        <div className="glass-soft mx-auto mt-9 flex max-w-3xl flex-wrap items-center gap-2 rounded-full p-2">
+        <div className="glass-soft mx-auto mt-9 flex max-w-3xl flex-wrap items-center gap-2 rounded-[1.75rem] p-2 sm:rounded-full">
           <div className="relative min-w-0 flex-1 basis-48">
             <Search size={16} className="absolute top-1/2 left-3.5 -translate-y-1/2 text-taj-muted" />
             <input
@@ -51,7 +51,7 @@ export function ProjectsPage() {
               <button
                 key={c.id}
                 onClick={() => setCategory(c.id)}
-                className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+                className={`inline-flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
                   category === c.id
                     ? 'taj-gradient text-white shadow'
                     : 'bg-white/70 text-taj-muted hover:bg-white hover:text-taj-ink'
@@ -83,7 +83,11 @@ export function ProjectsPage() {
               return (
                 <article key={p.id} className="glass flex flex-col overflow-hidden rounded-[2rem]">
                   <div className="relative">
-                    <SmartImg image={images.brandEcosystem} className="h-52 w-full object-cover" />
+                    {p.thumbnailUrl ? (
+                      <img src={p.thumbnailUrl} alt={`${p.name} cover`} className="h-52 w-full object-cover" loading="lazy" />
+                    ) : (
+                      <SmartImg image={images.brandEcosystem} className="h-52 w-full object-cover" />
+                    )}
                     {p.featured && (
                       <span className="taj-gradient absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-semibold text-white shadow">
                         Featured
@@ -103,8 +107,21 @@ export function ProjectsPage() {
                         </span>
                       ))}
                     </div>
-                    <p className="mt-3 text-xs text-taj-muted">
-                      v{p.latestVersion} · {p.supportedPlatforms.join(' · ')}
+                    <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-taj-muted">
+                      <span>
+                        {p.latestVersion ? `v${p.latestVersion} · ` : ''}
+                        {p.supportedPlatforms.join(' · ')}
+                      </span>
+                      {p.githubUrl && (
+                        <a
+                          href={p.githubUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 font-semibold text-taj-violet hover:underline"
+                        >
+                          <Github size={13} /> GitHub
+                        </a>
+                      )}
                     </p>
                     <Link
                       to={`/project/${p.slug}`}
@@ -178,7 +195,7 @@ export function ProjectPage({ slug }: { slug: string }) {
             <div className="mt-5 flex items-center gap-4">
               <SmartImg image={images.appIcon} className="h-16 w-16 rounded-[1.1rem] shadow-[0_14px_30px_rgba(11, 94, 215,0.3)]" />
               <div>
-                <h1 className="text-4xl font-bold tracking-tight text-taj-ink">{project.name}</h1>
+                <h1 className="text-3xl font-bold tracking-tight text-balance break-words text-taj-ink sm:text-4xl">{project.name}</h1>
                 <p className="font-medium text-taj-violet">{project.shortDescription}</p>
               </div>
             </div>
@@ -191,21 +208,50 @@ export function ProjectPage({ slug }: { slug: string }) {
               ))}
             </div>
             <p className="mt-4 text-sm text-taj-muted">
-              Version {project.latestVersion} · {project.supportedPlatforms.join(' · ')}
+              {project.latestVersion ? `Version ${project.latestVersion} · ` : ''}
+              {project.supportedPlatforms.join(' · ')}
+              {project.updatedAt ? ` · Updated ${formatDate(project.updatedAt)}` : ''}
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <ApkDownloadButton />
-              <Link
-                to="/download"
-                className="glass-soft inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-taj-ink hover:bg-white"
-              >
-                <Download size={16} /> Install steps
-              </Link>
+              {project.slug === 'taj-labs' && (
+                <>
+                  <ApkDownloadButton />
+                  <Link
+                    to="/download"
+                    className="glass-soft inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-taj-ink hover:bg-white"
+                  >
+                    <Download size={16} /> Install steps
+                  </Link>
+                </>
+              )}
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="taj-gradient inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_rgba(11, 94, 215,0.35)] hover:brightness-105"
+                >
+                  <Github size={16} /> View on GitHub
+                </a>
+              )}
+              {project.websiteUrl && (
+                <a
+                  href={project.websiteUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="glass-soft inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-taj-ink hover:bg-white"
+                >
+                  <ExternalLink size={16} /> Live website
+                </a>
+              )}
             </div>
-            <div className="mt-4">
-              <ApkStatusNote />
-            </div>
+            {project.slug === 'taj-labs' && (
+              <div className="mt-4">
+                <ApkStatusNote />
+              </div>
+            )}
           </div>
+          {project.slug === 'taj-labs' ? (
           <div className="relative mx-auto flex w-full max-w-md items-end justify-center">
             <div className="z-0 -mr-8 hidden w-40 rotate-[-5deg] sm:block">
               <PhoneFrame image={images.brandSplash} />
@@ -217,9 +263,15 @@ export function ProjectPage({ slug }: { slug: string }) {
               <PhoneFrame image={images.brandProject} />
             </div>
           </div>
+          ) : project.thumbnailUrl ? (
+            <div className="glass overflow-hidden rounded-[2rem] p-2">
+              <img src={project.thumbnailUrl} alt={`${project.name} cover`} className="w-full rounded-[1.6rem] object-cover" />
+            </div>
+          ) : null}
         </div>
       </section>
 
+      {features.length > 0 && (
       <section className="px-4 py-12">
         <div className="mx-auto max-w-6xl">
           <SectionHeading eyebrow="Features" title={`Inside ${project.name}`} />
@@ -242,7 +294,9 @@ export function ProjectPage({ slug }: { slug: string }) {
           </div>
         </div>
       </section>
+      )}
 
+      {project.slug === 'taj-labs' && (
       <section className="px-4 py-12">
         <div className="mx-auto max-w-6xl">
           <SectionHeading
@@ -260,7 +314,9 @@ export function ProjectPage({ slug }: { slug: string }) {
           </p>
         </div>
       </section>
+      )}
 
+      {releases.length > 0 && (
       <section className="px-4 py-12">
         <div className="mx-auto max-w-3xl">
           <SectionHeading eyebrow="Releases" title="Release history" />
@@ -295,6 +351,7 @@ export function ProjectPage({ slug }: { slug: string }) {
           </div>
         </div>
       </section>
+      )}
     </>
   );
 }

@@ -1,12 +1,12 @@
 import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
 import { Heart, Search } from 'lucide-react-native';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator, Image, Pressable, StyleSheet, Text, TextInput, View,
-  type StyleProp, type ViewStyle,
+  type ImageStyle, type StyleProp, type ViewStyle,
 } from 'react-native';
+import { isLoadableImageUri, projectHref, safePress, safePush } from '../lib/safe';
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Rect, Stop } from 'react-native-svg';
 import { gradient, radius, shadow, spacing, type Palette, type TypeScale } from '../theme/tokens';
 import { useTheme } from '../theme/ThemeContext';
@@ -86,19 +86,19 @@ export function GlassCard({ children, style, onPress }: {
     <BlurView intensity={55} tint={scheme === 'dark' ? 'dark' : 'light'} style={[styles.glass, style]}>{children}</BlurView>
   );
   return onPress
-    ? <Pressable onPress={onPress} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>{inner}</Pressable>
+    ? <Pressable onPress={safePress(onPress)} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>{inner}</Pressable>
     : inner;
 }
 
-export function SearchField({ value, onChangeText, placeholder = 'Discover projects, tools and more…', onFocus }: {
-  value: string; onChangeText: (v: string) => void; placeholder?: string; onFocus?: () => void;
+export function SearchField({ value, onChangeText, placeholder = 'Discover projects, tools and more…', onFocus, editable = true }: {
+  value: string; onChangeText: (v: string) => void; placeholder?: string; onFocus?: () => void; editable?: boolean;
 }) {
   const { colors, type, scheme } = useTheme();
   const styles = makeStyles(colors, type);
   return (
     <BlurView intensity={60} tint={scheme === 'dark' ? 'dark' : 'light'} style={styles.search}>
       <Search size={19} color={colors.textSecondary} />
-      <TextInput value={value} onChangeText={onChangeText} onFocus={onFocus}
+      <TextInput value={value ?? ''} onChangeText={onChangeText} onFocus={onFocus} editable={editable}
         placeholder={placeholder} placeholderTextColor={colors.textSecondary}
         style={styles.searchInput} returnKeyType="search" accessibilityLabel="Search projects" />
     </BlurView>
@@ -108,10 +108,12 @@ export function SearchField({ value, onChangeText, placeholder = 'Discover proje
 export function Chip({ label, active, onPress }: { label: string; active?: boolean; onPress?: () => void }) {
   const { colors, type } = useTheme();
   const styles = makeStyles(colors, type);
+  const text = label == null ? '' : String(label);
+  if (!text) return null;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button"
+    <Pressable onPress={safePress(onPress)} accessibilityRole="button"
       style={[styles.chip, active && styles.chipActive]}>
-      <Text style={[styles.chipText, active && { color: '#fff' }]}>{label}</Text>
+      <Text style={[styles.chipText, active && { color: '#fff' }]}>{text}</Text>
     </Pressable>
   );
 }
@@ -125,7 +127,7 @@ export function SectionHeader({ title, actionLabel, onAction }: {
     <View style={styles.sectionHeader}>
       <Text style={type.heading}>{title}</Text>
       {actionLabel ? (
-        <Pressable onPress={onAction}><Text style={styles.action}>{actionLabel}</Text></Pressable>
+        <Pressable onPress={safePress(onAction)}><Text style={styles.action}>{actionLabel}</Text></Pressable>
       ) : null}
     </View>
   );
@@ -142,7 +144,7 @@ export function EmptyState({ title, message, actionLabel, onAction }: {
       <Text style={[type.heading, { textAlign: 'center' }]}>{title}</Text>
       <Text style={[type.secondary, { textAlign: 'center' }]}>{message}</Text>
       {actionLabel ? (
-        <Pressable onPress={onAction} style={styles.primaryBtn}>
+        <Pressable onPress={safePress(onAction)} style={styles.primaryBtn}>
           <Text style={styles.primaryBtnText}>{actionLabel}</Text>
         </Pressable>
       ) : null}
@@ -162,19 +164,39 @@ export function SkeletonCard() {
   );
 }
 
-export function ProjectArtwork({ project, height = 120 }: { project: Project; height?: number }) {
-  const { colors, type } = useTheme();
-  const styles = makeStyles(colors, type);
-  if (project.thumbnailUrl || project.logoUrl) {
-    return <Image source={{ uri: project.thumbnailUrl || project.logoUrl }}
-      style={{ height, borderRadius: radius.md, backgroundColor: colors.surfaceSecondary }}
-      resizeMode="cover" accessibilityLabel={`${project.name} artwork`} />;
+/**
+ * Remote image with a branded fallback: a missing, relative or broken URI
+ * renders the official logo on matte glass instead of a blank hole (and
+ * never a "?" placeholder). Load errors swap to the same fallback.
+ */
+export function SafeImage({ uri, style, resizeMode = 'cover', accessibilityLabel, logoSize = 54 }: {
+  uri?: string | null; style?: StyleProp<ImageStyle>;
+  resizeMode?: 'cover' | 'contain'; accessibilityLabel?: string; logoSize?: number;
+}) {
+  const { colors } = useTheme();
+  const [failed, setFailed] = useState(false);
+  if (!isLoadableImageUri(uri) || failed) {
+    return (
+      <LinearGradient colors={[colors.lavender, colors.icy, colors.surfaceSecondary]}
+        start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        style={[style as StyleProp<ViewStyle>, { alignItems: 'center', justifyContent: 'center' }]}>
+        <Logo size={logoSize} />
+      </LinearGradient>
+    );
   }
   return (
-    <LinearGradient colors={[colors.lavender, colors.icy, colors.surfaceSecondary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-      style={{ height, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' }}>
-      <Logo size={54} />
-    </LinearGradient>
+    <Image source={{ uri: uri.trim() }} style={style} resizeMode={resizeMode}
+      accessibilityLabel={accessibilityLabel}
+      onError={() => setFailed(true)} />
+  );
+}
+
+export function ProjectArtwork({ project, height = 120 }: { project: Project; height?: number }) {
+  const { colors } = useTheme();
+  return (
+    <SafeImage uri={project?.thumbnailUrl || project?.logoUrl}
+      style={{ height, borderRadius: radius.md, backgroundColor: colors.surfaceSecondary }}
+      resizeMode="cover" accessibilityLabel={`${project?.name ?? 'TAJ LABS'} artwork`} />
   );
 }
 
@@ -182,17 +204,18 @@ export function ProjectCard({ project, wide }: { project: Project; wide?: boolea
   const { colors, type } = useTheme();
   const styles = makeStyles(colors, type);
   const { content, isFavorite, toggleFavorite } = useStore();
-  const category = content.categories.find((c) => c.id === project.categoryId)?.name;
+  const category = (content.categories ?? []).find((c) => c.id === project?.categoryId)?.name;
+  const platforms = Array.isArray(project?.supportedPlatforms) ? project.supportedPlatforms : [];
   return (
-    <GlassCard onPress={() => router.push(`/project/${project.id}`)}
+    <GlassCard onPress={() => safePush(projectHref(project?.id))}
       style={{ padding: spacing.md, gap: 8, width: wide ? '100%' : 240 }}>
       <ProjectArtwork project={project} height={wide ? 150 : 110} />
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
         <View style={{ flex: 1 }}>
-          <Text style={type.heading} numberOfLines={1}>{project.name}</Text>
-          <Text style={type.secondary} numberOfLines={2}>{project.shortDescription}</Text>
+          <Text style={type.heading} numberOfLines={1}>{project?.name || 'TAJ LABS project'}</Text>
+          <Text style={type.secondary} numberOfLines={2}>{project?.shortDescription ?? ''}</Text>
         </View>
-        <Pressable onPress={() => toggleFavorite(project.id)} hitSlop={10}
+        <Pressable onPress={safePress(() => toggleFavorite(project.id))} hitSlop={10}
           accessibilityLabel={isFavorite(project.id) ? 'Remove from favorites' : 'Add to favorites'}>
           <Heart size={21} color={isFavorite(project.id) ? colors.violet : colors.textSecondary}
             fill={isFavorite(project.id) ? colors.violet : 'transparent'} />
@@ -201,7 +224,7 @@ export function ProjectCard({ project, wide }: { project: Project; wide?: boolea
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {project.sample ? <Text style={styles.badgeSample}>Sample</Text> : null}
         {category ? <Text style={styles.badge}>{category}</Text> : null}
-        {project.supportedPlatforms.map((p) => <Text key={p} style={styles.badge}>{p}</Text>)}
+        {platforms.map((p) => <Text key={String(p)} style={styles.badge}>{String(p)}</Text>)}
         {project.latestVersion ? <Text style={styles.badge}>v{project.latestVersion}</Text> : null}
       </View>
     </GlassCard>
@@ -214,7 +237,7 @@ export function PrimaryButton({ label, onPress, disabled, loading }: {
   const { colors, type } = useTheme();
   const styles = makeStyles(colors, type);
   return (
-    <Pressable onPress={onPress} disabled={disabled || loading} accessibilityRole="button"
+    <Pressable onPress={safePress(onPress)} disabled={disabled || loading} accessibilityRole="button"
       style={({ pressed }) => ({ opacity: disabled ? 0.45 : pressed ? 0.88 : 1 })}>
       <LinearGradient colors={[...gradient]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
         style={styles.primaryGradient}>
@@ -230,7 +253,7 @@ export function OfflineBanner() {
   const { offline, error, refresh } = useStore();
   if (!offline && !error) return null;
   return (
-    <Pressable onPress={refresh} style={styles.banner}>
+    <Pressable onPress={() => { void refresh().catch(() => undefined); }} style={styles.banner}>
       <Text style={{ color: '#7A4A00', fontSize: 13, fontWeight: '600' }}>
         {offline ? 'You are offline. Showing saved content — tap to retry.' : `${error} Tap to retry.`}
       </Text>
@@ -238,8 +261,8 @@ export function OfflineBanner() {
   );
 }
 
-export const formatDate = (iso: string) => {
-  if (!iso) return '';
+export const formatDate = (iso: unknown) => {
+  if (typeof iso !== 'string' || !iso) return '';
   const d = new Date(iso);
   return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 };

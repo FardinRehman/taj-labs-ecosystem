@@ -103,7 +103,7 @@ export function Media() {
           <input className="field pl-9" placeholder="Search media…" value={query}
             onChange={(e) => setQuery(e.target.value)} />
         </div>
-        <select className="field !w-auto" value={projectFilter}
+        <select className="field !w-auto max-w-full" value={projectFilter}
           onChange={(e) => setProjectFilter(e.target.value)} aria-label="Filter by project">
           <option value="all">All Projects</option>
           {state.projects.map((p) => (
@@ -133,7 +133,7 @@ export function Media() {
               </div>
               <div className="mt-2 flex items-center justify-between gap-2">
                 <select
-                  className="field !w-auto max-w-full !px-2 !py-1 text-xs"
+                  className="field min-w-0 flex-1 !px-2 text-xs"
                   value={m.projectId}
                   aria-label="Associated project"
                   onChange={(e) =>
@@ -150,7 +150,7 @@ export function Media() {
                   ))}
                 </select>
                 <button aria-label={`Delete ${m.fileName}`} onClick={() => setDeleting(m)}
-                  className="rounded-lg p-2 text-taj-muted transition hover:bg-red-50 hover:text-red-600">
+                  className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-taj-muted transition hover:bg-red-50 hover:text-red-600">
                   <Trash2 size={15} />
                 </button>
               </div>

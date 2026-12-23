@@ -179,7 +179,7 @@ export function Settings({
           <h2 className="mt-8 mb-3 font-semibold">Integrations</h2>
           <ul className="space-y-2">
             {integrations.map((i) => (
-              <li key={i.name} className="flex items-center justify-between rounded-2xl bg-white/60 px-4 py-3 text-sm">
+              <li key={i.name} className="flex items-center justify-between gap-3 rounded-2xl bg-white/60 px-4 py-3 text-sm">
                 <span>
                   <span className="font-medium">{i.name}</span>
                   <span className="block text-xs text-taj-muted">{i.note}</span>
@@ -201,7 +201,7 @@ export function Settings({
             <ShieldCheck size={18} className="text-taj-violet" /> Account &amp; Security
           </h2>
           <p className="mb-4 text-sm text-taj-muted">
-            Signed in as <span className="font-medium text-taj-ink">{userEmail || 'Administrator'}</span>.
+            Signed in as <span className="font-medium break-all text-taj-ink">{userEmail || 'Administrator'}</span>.
             There is no public registration; only authorised administrators can access this
             dashboard, enforced by Appwrite backend permissions.
           </p>

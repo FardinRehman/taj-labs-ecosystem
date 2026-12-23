@@ -56,7 +56,7 @@ export function FeedbackInbox() {
         </div>
         {(['all', ...FEEDBACK_STATUSES] as const).map((s) => (
           <button key={s} onClick={() => setStatusFilter(s)}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
+            className={`inline-flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
               statusFilter === s ? 'taj-gradient text-white shadow' : 'bg-white/70 text-taj-muted hover:bg-white'
             }`}>
             {s === 'all' ? 'All' : s}
@@ -83,11 +83,11 @@ export function FeedbackInbox() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{f.message}</span>
-                    <span className="block text-xs text-taj-muted">
+                    <span className="block truncate text-xs text-taj-muted">
                       {f.name || 'Anonymous'}{f.email && ` · ${f.email}`} · {formatDateTime(f.createdAt)}
                     </span>
                   </span>
-                  <Badge>{f.category}</Badge>
+                  <span className="hidden shrink-0 sm:inline-flex"><Badge>{f.category}</Badge></span>
                   <Badge tone={statusTone(f.status)}>{f.status}</Badge>
                 </button>
               </li>

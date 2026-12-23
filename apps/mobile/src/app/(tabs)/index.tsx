@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { Bell } from 'lucide-react-native';
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -7,6 +6,7 @@ import {
   Chip, EmptyState, GlassCard, Logo, ProjectArtwork, ProjectCard,
   SearchField, SectionHeader, SkeletonCard, formatDate,
 } from '../../components/ui';
+import { projectHref, safePush } from '../../lib/safe';
 import { useStore } from '../../store/AppStore';
 import { radius, spacing, type Palette, type TypeScale } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
@@ -16,14 +16,16 @@ export default function Home() {
   const styles = makeStyles(colors, type);
   const { content, loading, configured, prefs, recentlyViewed } = useStore();
   const [query, setQuery] = useState('');
-  const projects = content.projects;
-  const featured = projects.find((p) => p.featured) ?? projects[0];
-  const recent = [...projects].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 6);
-  const popular = projects.filter((p) => p.featured);
-  const latestReleases = [...content.releases]
-    .sort((a, b) => b.releaseDate.localeCompare(a.releaseDate)).slice(0, 4);
+  const projects = Array.isArray(content?.projects) ? content.projects : [];
+  const categories = Array.isArray(content?.categories) ? content.categories : [];
+  const announcements = Array.isArray(content?.announcements) ? content.announcements : [];
+  const featured = projects.find((p) => p?.featured) ?? projects[0];
+  const recent = [...projects].sort((a, b) => (b?.updatedAt ?? '').localeCompare(a?.updatedAt ?? '')).slice(0, 6);
+  const popular = projects.filter((p) => p?.featured);
+  const latestReleases = [...(Array.isArray(content?.releases) ? content.releases : [])]
+    .sort((a, b) => (b?.releaseDate ?? '').localeCompare(a?.releaseDate ?? '')).slice(0, 4);
   const viewed = useMemo(
-    () => recentlyViewed.map((id) => projects.find((p) => p.id === id)).filter(Boolean),
+    () => (Array.isArray(recentlyViewed) ? recentlyViewed : []).map((id) => projects.find((p) => p?.id === id)).filter(Boolean),
     [recentlyViewed, projects]);
 
   return (
@@ -36,16 +38,18 @@ export default function Home() {
             <Text style={type.secondary}>Your Projects. One Ecosystem.</Text>
           </View>
         </View>
-        <Pressable onPress={() => router.push('/announcements')} style={styles.iconBtn}
+        <Pressable onPress={() => safePush('/announcements')} style={styles.iconBtn}
           accessibilityLabel="Announcements and notifications">
           <Bell size={21} color={colors.text} />
         </Pressable>
       </View>
 
-      <View style={{ marginTop: spacing.md }}>
-        <SearchField value={query} onChangeText={setQuery}
-          onFocus={() => router.push('/(tabs)/explore')} />
-      </View>
+      <Pressable onPress={() => safePush('/(tabs)/explore')} accessibilityRole="button"
+        accessibilityLabel="Search projects in Explore" style={{ marginTop: spacing.md }}>
+        <View pointerEvents="none">
+          <SearchField value={query} onChangeText={setQuery} editable={false} />
+        </View>
+      </Pressable>
 
       {loading && projects.length === 0 ? (
         <View style={{ gap: spacing.md, marginTop: spacing.lg }}>
@@ -56,7 +60,7 @@ export default function Home() {
           message={configured
             ? 'Projects published in the Admin Control Center will appear here automatically.'
             : 'The Appwrite backend is not connected yet. Add the public EXPO_PUBLIC_ configuration, or turn on Preview content in Settings to see the design populated with sample projects.'}
-          actionLabel="Open Settings" onAction={() => router.push('/settings')} />
+          actionLabel="Open Settings" onAction={() => safePush('/settings')} />
       ) : (
         <>
           {prefs.previewContent ? (
@@ -65,14 +69,14 @@ export default function Home() {
           {featured ? (
             <>
               <SectionHeader title="Featured Project" />
-              <GlassCard onPress={() => router.push(`/project/${featured.id}`)}
+              <GlassCard onPress={() => safePush(projectHref(featured.id))}
                 style={{ padding: spacing.md, gap: 10 }}>
                 <ProjectArtwork project={featured} height={180} />
-                <Text style={type.title}>{featured.name}</Text>
-                <Text style={type.secondary}>{featured.shortDescription}</Text>
+                <Text style={type.title}>{featured.name || 'TAJ LABS project'}</Text>
+                <Text style={type.secondary}>{featured.shortDescription ?? ''}</Text>
                 <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
                   {featured.sample ? <Chip label="Sample" /> : null}
-                  {featured.supportedPlatforms.map((p) => <Chip key={p} label={p} />)}
+                  {(Array.isArray(featured.supportedPlatforms) ? featured.supportedPlatforms : []).map((p) => <Chip key={String(p)} label={String(p)} />)}
                 </View>
                 <Text style={styles.viewProject}>View Project →</Text>
               </GlassCard>
@@ -80,7 +84,7 @@ export default function Home() {
           ) : null}
 
           <SectionHeader title="Recently Updated" actionLabel="Explore all"
-            onAction={() => router.push('/(tabs)/explore')} />
+            onAction={() => safePush('/(tabs)/explore')} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: spacing.md, paddingRight: spacing.lg }}>
             {recent.map((p) => <ProjectCard key={p.id} project={p} />)}
@@ -88,11 +92,11 @@ export default function Home() {
 
           <SectionHeader title="Explore Categories" />
           <View style={styles.grid}>
-            {content.categories.map((c) => (
-              <GlassCard key={c.id} onPress={() => router.push('/(tabs)/explore')}
+            {categories.map((c) => (
+              <GlassCard key={c.id} onPress={() => safePush('/(tabs)/explore')}
                 style={styles.categoryCard}>
-                <Text style={type.heading}>{c.name}</Text>
-                <Text style={type.secondary} numberOfLines={2}>{c.description}</Text>
+                <Text style={type.heading}>{c.name ?? ''}</Text>
+                <Text style={type.secondary} numberOfLines={2}>{c.description ?? ''}</Text>
               </GlassCard>
             ))}
           </View>
@@ -119,16 +123,16 @@ export default function Home() {
           {latestReleases.length > 0 ? (
             <>
               <SectionHeader title="Latest Releases" actionLabel="All releases"
-                onAction={() => router.push('/releases')} />
+                onAction={() => safePush('/releases')} />
               <View style={{ gap: spacing.sm }}>
                 {latestReleases.map((r) => {
-                  const p = projects.find((x) => x.id === r.projectId);
+                  const p = projects.find((x) => x?.id === r?.projectId);
                   return (
                     <GlassCard key={r.id} style={styles.releaseRow}
-                      onPress={() => p && router.push(`/project/${p.id}`)}>
+                      onPress={() => { if (p) safePush(projectHref(p.id)); }}>
                       <View style={{ flex: 1 }}>
-                        <Text style={type.heading}>{p?.name ?? 'Project'} v{r.version}</Text>
-                        <Text style={type.secondary}>{r.releaseTitle}</Text>
+                        <Text style={type.heading}>{p?.name ?? 'Project'}{r.version ? ` v${r.version}` : ''}</Text>
+                        <Text style={type.secondary}>{r.releaseTitle ?? ''}</Text>
                       </View>
                       <Text style={type.secondary}>{formatDate(r.releaseDate)}</Text>
                     </GlassCard>
@@ -138,15 +142,15 @@ export default function Home() {
             </>
           ) : null}
 
-          {content.announcements.length > 0 ? (
+          {announcements.length > 0 ? (
             <>
               <SectionHeader title="Announcements" actionLabel="View all"
-                onAction={() => router.push('/announcements')} />
-              {content.announcements.slice(0, 2).map((a) => (
+                onAction={() => safePush('/announcements')} />
+              {announcements.slice(0, 2).map((a) => (
                 <GlassCard key={a.id} style={{ padding: spacing.md, gap: 4, marginBottom: spacing.sm }}>
-                  <Text style={type.label}>{a.type.toUpperCase()}</Text>
-                  <Text style={type.heading}>{a.title}</Text>
-                  <Text style={type.secondary}>{a.description}</Text>
+                  <Text style={type.label}>{String(a?.type ?? 'General').toUpperCase()}</Text>
+                  <Text style={type.heading}>{a?.title ?? ''}</Text>
+                  <Text style={type.secondary}>{a?.description ?? ''}</Text>
                 </GlassCard>
               ))}
             </>

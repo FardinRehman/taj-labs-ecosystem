@@ -1,9 +1,9 @@
-import { router } from 'expo-router';
 import { Download, Monitor, RotateCcw, Smartphone, Trash2 } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Screen } from '../../components/Screen';
 import { EmptyState, GlassCard } from '../../components/ui';
+import { projectHref, safePush } from '../../lib/safe';
 import { useStore } from '../../store/AppStore';
 import { radius, spacing, type Palette, type TypeScale } from '../../theme/tokens';
 import { useTheme } from '../../theme/ThemeContext';
@@ -20,18 +20,20 @@ export default function Downloads() {
       Alert.alert('Something went wrong', e instanceof Error ? e.message : 'Please try again.');
     } finally { setBusy(''); }
   };
-  const available = content.releases.filter((r) => r.isLatest)
-    .flatMap((r) => r.files.map((f) => ({ release: r, file: f })));
+  const safeDownloads = Array.isArray(downloads) ? downloads : [];
+  const available = (Array.isArray(content?.releases) ? content.releases : [])
+    .filter((r) => r?.isLatest)
+    .flatMap((r) => (Array.isArray(r.files) ? r.files : []).map((f) => ({ release: r, file: f })));
 
   return (
     <Screen title="Downloads" subtitle="Your downloaded files and available releases.">
-      {downloads.length === 0 ? (
+      {safeDownloads.length === 0 ? (
         <EmptyState title="No downloads yet"
           message="Downloads you start from a project page will appear here with progress and status."
-          actionLabel="Explore projects" onAction={() => router.push('/(tabs)/explore')} />
+          actionLabel="Explore projects" onAction={() => safePush('/(tabs)/explore')} />
       ) : (
         <View style={{ gap: spacing.md }}>
-          {downloads.map((d) => (
+          {safeDownloads.map((d) => { const pct = Math.round(Math.min(1, Math.max(0, Number.isFinite(d?.progress) ? d.progress : 0)) * 100); return (
             <GlassCard key={d.id} style={{ padding: spacing.md, gap: 8 }}>
               <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
                 {d.platform === 'Android'
@@ -51,9 +53,9 @@ export default function Downloads() {
               {d.status === 'downloading' || d.status === 'queued' ? (
                 <>
                   <View style={styles.track}>
-                    <View style={[styles.fill, { width: `${Math.round(d.progress * 100)}%` }]} />
+                    <View style={[styles.fill, { width: `${pct}%` }]} />
                   </View>
-                  <Text style={type.secondary}>Downloading… {Math.round(d.progress * 100)}%</Text>
+                  <Text style={type.secondary}>Downloading… {pct}%</Text>
                 </>
               ) : d.status === 'completed' ? (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
@@ -78,7 +80,7 @@ export default function Downloads() {
                 </View>
               )}
             </GlassCard>
-          ))}
+          ); })}
         </View>
       )}
 
@@ -89,16 +91,17 @@ export default function Downloads() {
           </Text>
           <View style={{ gap: spacing.sm }}>
             {available.map(({ release, file }) => {
-              const p = content.projects.find((x) => x.id === release.projectId);
+              const p = (Array.isArray(content?.projects) ? content.projects : [])
+                .find((x) => x?.id === release?.projectId);
               return (
-                <GlassCard key={file.id} style={styles.availRow}
-                  onPress={() => p && router.push(`/project/${p.id}`)}>
+                <GlassCard key={`${release?.id ?? 'release'}-${file?.id ?? 'file'}`} style={styles.availRow}
+                  onPress={() => { if (p) safePush(projectHref(p.id)); }}>
                   <Download size={19} color={colors.violet} />
                   <View style={{ flex: 1 }}>
-                    <Text style={type.heading} numberOfLines={1}>{file.fileName}</Text>
+                    <Text style={type.heading} numberOfLines={1}>{file?.fileName ?? 'Download'}</Text>
                     <Text style={type.secondary}>
-                      {p?.name} v{release.version} · {file.platform} · {file.fileType}
-                      {file.fileSize ? ` · ${file.fileSize}` : ''}
+                      {p?.name ?? 'Project'}{release?.version ? ` v${release.version}` : ''} · {file?.platform ?? ''} · {file?.fileType ?? ''}
+                      {file?.fileSize ? ` · ${file.fileSize}` : ''}
                     </Text>
                   </View>
                 </GlassCard>

@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`glass rounded-3xl p-5 ${className}`}>{children}</div>;
+  return <div className={`glass rounded-3xl p-4 sm:p-5 ${className}`}>{children}</div>;
 }
 
 export function SectionHeader({
@@ -17,8 +17,8 @@ export function SectionHeader({
 }) {
   return (
     <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-taj-ink">{title}</h1>
+      <div className="min-w-0">
+        <h1 className="text-[1.35rem] leading-tight font-bold tracking-tight text-balance text-taj-ink sm:text-2xl">{title}</h1>
         <p className="mt-0.5 text-sm text-taj-muted">{subtitle}</p>
       </div>
       {action}
@@ -41,7 +41,7 @@ export function Btn({ variant = 'soft', className = '', ...props }: BtnProps) {
   return (
     <button
       {...props}
-      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
+      className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
     />
   );
 }
@@ -115,7 +115,7 @@ export function EmptyState({
       <img
         src="/images/logo.png"
         alt="TAJ LABS logo"
-        className="mb-4 h-14 w-14 object-contain"
+        className="taj-logo-img mb-4 h-14 w-14 object-contain"
         loading="lazy"
       />
       <h3 className="font-semibold text-taj-ink">{title}</h3>
@@ -156,12 +156,12 @@ export function Modal({
             transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-taj-ink">{title}</h2>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="min-w-0 text-lg font-bold text-balance text-taj-ink">{title}</h2>
               <button
                 onClick={onClose}
                 aria-label="Close"
-                className="rounded-full p-1.5 text-taj-muted transition hover:bg-white hover:text-taj-ink"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-full text-taj-muted transition hover:bg-white hover:text-taj-ink"
               >
                 <X size={18} />
               </button>

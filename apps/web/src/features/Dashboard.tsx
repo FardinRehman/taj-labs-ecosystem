@@ -80,7 +80,7 @@ export function Dashboard({
           ) : (
             <ul className="divide-y divide-white/70">
               {state.auditLogs.slice(0, 6).map((log) => (
-                <li key={log.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                <li key={log.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 py-2.5 text-sm">
                   <span>
                     <span className="font-medium">{log.action}</span>{' '}
                     <span className="text-taj-muted">· {log.recordLabel}</span>
@@ -101,13 +101,13 @@ export function Dashboard({
               {recentProjects.map((p) => (
                 <li
                   key={p.id}
-                  className="flex items-center justify-between rounded-2xl bg-white/60 px-4 py-3 text-sm"
+                  className="flex items-center justify-between gap-3 rounded-2xl bg-white/60 px-4 py-3 text-sm"
                 >
-                  <span className="font-medium">
+                  <span className="min-w-0 truncate font-medium">
                     {p.name}
                     {p.featured && <Star size={13} className="ml-1.5 inline text-taj-violet" />}
                   </span>
-                  <span className="flex items-center gap-2">
+                  <span className="flex shrink-0 items-center gap-2">
                     {p.latestVersion && <Badge tone="blue">v{p.latestVersion}</Badge>}
                     <Badge tone={statusTone(p.status)}>{p.status}</Badge>
                   </span>

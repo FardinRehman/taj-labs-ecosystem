@@ -128,7 +128,7 @@ export function ContentSync() {
               {isAppwriteConfigured ? 'Configured' : 'Not configured'}
             </Badge>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-taj-muted">
+          <p className="mt-1.5 text-xs leading-relaxed break-words text-taj-muted">
             {isAppwriteConfigured
               ? `Endpoint ${appwriteConfig.endpoint} · Project ${appwriteConfig.projectId} · Database ${appwriteConfig.databaseId}`
               : 'Add VITE_APPWRITE_ENDPOINT, VITE_APPWRITE_PROJECT_ID and VITE_APPWRITE_DATABASE_ID (see .env.example) and redeploy to enable live sync + Appwrite Auth. No API key ever goes in frontend env.'}
@@ -139,7 +139,7 @@ export function ContentSync() {
             <span className="font-medium">Local persistence</span>
             <Badge tone="blue">Active</Badge>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-taj-muted">
+          <p className="mt-1.5 text-xs leading-relaxed break-words text-taj-muted">
             {state.projects.length} project(s), {state.releases.length} release(s),{' '}
             {state.announcements.length} announcement(s), {state.feedback.length} feedback item(s)
             stored in this browser.
@@ -150,7 +150,7 @@ export function ContentSync() {
             <span className="font-medium">APK download</span>
             <Badge tone="lavender">/downloads/taj-labs.apk</Badge>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-taj-muted">
+          <p className="mt-1.5 text-xs leading-relaxed break-words text-taj-muted">
             The public download page checks for the real file and only enables the button when it
             is published — never a placeholder link.
           </p>

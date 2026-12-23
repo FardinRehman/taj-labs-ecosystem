@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { Link, useDocumentTitle } from '../app/router';
 import { images } from '../assets/images';
+import { APK_VERSION } from '../data/content';
 import { useAdminStore } from '../hooks/useAdminStore';
 import { ApkDownloadButton, ApkStatusNote, PhoneFrame, PreviewBadge, SectionHeading, SmartImg } from './shared';
 
@@ -161,12 +162,16 @@ export function Home() {
             body="Only published projects appear here — exactly what the Android app shows. New projects appear the moment they are published in the Admin Control Center."
           />
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {published.map((p) => (
+            {[...published].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 4).map((p) => (
               <article key={p.id} className="glass overflow-hidden rounded-[2rem]">
                 <div className="relative">
-                  <SmartImg image={images.brandEcosystem} className="h-56 w-full object-cover object-top" />
+                  {p.thumbnailUrl ? (
+                    <img src={p.thumbnailUrl} alt={`${p.name} cover`} className="h-56 w-full object-cover" loading="lazy" />
+                  ) : (
+                    <SmartImg image={images.brandEcosystem} className="h-56 w-full object-cover object-top" />
+                  )}
                   <span className="glass-soft absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-semibold text-taj-violet">
-                    v{p.latestVersion} · {p.supportedPlatforms.join(' · ')}
+                    {p.latestVersion ? `v${p.latestVersion} · ` : ''}{p.supportedPlatforms.join(' · ')}
                   </span>
                 </div>
                 <div className="p-6">
@@ -182,12 +187,23 @@ export function Home() {
                     >
                       View project <ArrowRight size={15} />
                     </Link>
-                    <Link
-                      to="/download"
-                      className="glass-soft inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-taj-ink hover:bg-white"
-                    >
-                      <Download size={15} /> Download
-                    </Link>
+                    {p.slug === 'taj-labs' ? (
+                      <Link
+                        to="/download"
+                        className="glass-soft inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-taj-ink hover:bg-white"
+                      >
+                        <Download size={15} /> Download
+                      </Link>
+                    ) : p.githubUrl ? (
+                      <a
+                        href={p.githubUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="glass-soft inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-sm font-semibold text-taj-ink hover:bg-white"
+                      >
+                        GitHub
+                      </a>
+                    ) : null}
                   </div>
                 </div>
               </article>
@@ -196,11 +212,12 @@ export function Home() {
               <span className="taj-gradient mb-4 flex h-11 w-11 items-center justify-center rounded-2xl text-white">
                 <FolderKanban size={20} />
               </span>
-              <h3 className="text-lg font-bold text-taj-ink">More projects, published properly</h3>
+              <h3 className="text-lg font-bold text-taj-ink">Every GitHub project, in one catalogue</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-taj-muted">
-                TAJ LABS itself is the first published project. Nothing is padded with invented
-                apps, metrics or download counts — when a new project is ready, it will be
-                published here and in the app from the Admin Control Center.
+                All {published.length} published projects — Fardin&apos;s full public GitHub
+                catalogue — are listed here and in the Android app, each with its real
+                repository link. Nothing is padded with invented apps, metrics or download
+                counts.
               </p>
               <Link to="/projects" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-taj-violet hover:underline">
                 Browse all projects <ArrowRight size={15} />
@@ -273,7 +290,7 @@ export function Home() {
                 Get TAJ LABS on Android
               </h2>
               <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-taj-muted">
-                Version 1.0.0, package <code className="font-mono text-sm">com.tajlabs.app</code> —
+                Version {APK_VERSION}, package <code className="font-mono text-sm">com.tajlabs.app</code> —
                 a direct APK test build from this website (not a Play Store release). The download
                 page walks through the one-time install permission Android asks for.
               </p>

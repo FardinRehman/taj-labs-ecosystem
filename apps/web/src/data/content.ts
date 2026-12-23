@@ -45,6 +45,24 @@ export interface SharedProject {
   version: string;
   features: string[];
   download?: { androidApkPath: string; androidPackage: string; note: string };
+  /** Real GitHub repository / live site links and cover art (seed v2+). */
+  githubUrl?: string;
+  websiteUrl?: string;
+  thumbnailUrl?: string;
+  logoUrl?: string;
+  language?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  github?: {
+    repo: string;
+    alsoPublishedAs?: string;
+    stars: number;
+    forks: number;
+    pushedAt: string;
+    archived: boolean;
+    fork: boolean;
+    countsAsOf: string;
+  };
 }
 
 export interface SharedRelease {
@@ -78,14 +96,14 @@ export interface SharedContent {
   announcements: SharedAnnouncement[];
   feedback: unknown[];
   suggestions: unknown[];
-  media: unknown[];
+  media: { id: string; fileName: string; url: string; projectId: string; caption?: string }[];
 }
 
 export const seedContent = seedJson as unknown as SharedContent;
 
 export const OWNER_EMAIL = 'fardinrehman63@gmail.com';
 export const APK_PATH = '/downloads/taj-labs.apk';
-export const APK_VERSION = '1.0.0';
+export const APK_VERSION = '1.0.1';
 export const APK_PACKAGE = 'com.tajlabs.app';
 
 const SEED_TIME = '2026-12-23T00:00:00.000Z';
@@ -136,22 +154,22 @@ export function contentToAdminState(content: SharedContent): AdminState {
     slug: p.slug,
     shortDescription: p.tagline ?? '',
     fullDescription: p.description ?? '',
-    logoUrl: '/images/logo.png',
-    thumbnailUrl: '/images/brand-ecosystem.jpg',
+    logoUrl: p.logoUrl || '/images/logo.png',
+    thumbnailUrl: p.thumbnailUrl || '/images/brand-ecosystem.jpg',
     categoryId: p.categoryIds?.[0] ?? '',
     categoryIds: p.categoryIds ?? [],
     technologyIds: p.technologyIds ?? [],
     supportedPlatforms: (p.platforms ?? []).map(asPlatform),
     status: p.status ?? 'draft',
     featured: Boolean(p.featured),
-    githubUrl: '',
+    githubUrl: p.githubUrl ?? '',
     documentationUrl: '',
-    websiteUrl: '',
+    websiteUrl: p.websiteUrl ?? '',
     features: (p.features ?? []).join('\n'),
     installationInstructions: p.download?.note ?? '',
     latestVersion: p.version ?? '',
-    createdAt: t,
-    updatedAt: t,
+    createdAt: p.createdAt ? `${p.createdAt}T00:00:00.000Z` : t,
+    updatedAt: p.updatedAt ? `${p.updatedAt}T00:00:00.000Z` : t,
   }));
   const releases: Release[] = (content.releases ?? []).map((r, i) => ({
     id: r.id,
@@ -193,7 +211,18 @@ export function contentToAdminState(content: SharedContent): AdminState {
     createdAt: t,
     updatedAt: t,
   }));
-  const media: MediaAsset[] = SEED_MEDIA.map((s) => ({
+  const coverMedia: MediaAsset[] = (content.media ?? [])
+    .filter((m) => m && m.url)
+    .map((m) => ({
+      id: m.id,
+      fileName: m.fileName,
+      fileType: m.fileName.endsWith('.png') ? 'image/png' : 'image/jpeg',
+      fileSize: 0,
+      url: m.url,
+      projectId: m.projectId,
+      uploadedAt: t,
+    }));
+  const media: MediaAsset[] = [...coverMedia, ...SEED_MEDIA.map((s) => ({
     id: `seed-media-${s.file}`,
     fileName: s.file,
     fileType: s.file.endsWith('.png') ? 'image/png' : 'image/jpeg',
@@ -201,14 +230,23 @@ export function contentToAdminState(content: SharedContent): AdminState {
     url: `/images/${s.file}`,
     projectId: 'taj-labs',
     uploadedAt: t,
-  }));
-  const screenshots: Screenshot[] = SEED_MEDIA.filter((s) => s.portrait).map((s, i) => ({
+  }))];
+  const screenshots: Screenshot[] = [
+    ...coverMedia.map((m, i) => ({
+      id: `seed-shot-${m.id}`,
+      projectId: m.projectId,
+      imageUrl: m.url,
+      caption: (content.media ?? []).find((x) => x.id === m.id)?.caption ?? m.fileName,
+      sortOrder: i,
+    })),
+    ...SEED_MEDIA.filter((s) => s.portrait).map((s, i) => ({
     id: `seed-shot-${s.file}`,
     projectId: 'taj-labs',
     imageUrl: `/images/${s.file}`,
-    caption: s.caption,
-    sortOrder: i,
-  }));
+      caption: s.caption,
+      sortOrder: i,
+    })),
+  ];
 
   return {
     projects,
@@ -227,7 +265,7 @@ export function contentToAdminState(content: SharedContent): AdminState {
       platformName: content.site?.name ?? 'TAJ LABS',
       tagline: content.site?.tagline ?? 'Your Projects. One Ecosystem.',
       websiteUrl: '',
-      githubUrl: '',
+      githubUrl: 'https://github.com/FardinRehman',
       contactEmail: content.site?.supportEmail ?? OWNER_EMAIL,
       privacyPolicyUrl: '/privacy',
       termsUrl: '/terms',
@@ -242,7 +280,7 @@ export function seedAdminState(): AdminState {
 /** Export current admin state back to the shared JSON shape. */
 export function adminStateToContent(state: AdminState): SharedContent {
   return {
-    version: 1,
+    version: seedContent.version,
     updatedAt: new Date().toISOString().slice(0, 10),
     site: {
       name: state.settings.platformName || seedContent.site.name,
@@ -276,6 +314,14 @@ export function adminStateToContent(state: AdminState): SharedContent {
       platforms: p.supportedPlatforms,
       version: p.latestVersion,
       features: p.features.split('\n').map((f) => f.trim()).filter(Boolean),
+      githubUrl: p.githubUrl,
+      websiteUrl: p.websiteUrl,
+      thumbnailUrl: p.thumbnailUrl,
+      logoUrl: p.logoUrl,
+      language: seedContent.projects.find((x) => x.id === p.id)?.language ?? '',
+      createdAt: p.createdAt.slice(0, 10),
+      updatedAt: p.updatedAt.slice(0, 10),
+      github: seedContent.projects.find((x) => x.id === p.id)?.github,
       ...(p.slug === 'taj-labs'
         ? {
             download: {

@@ -19,15 +19,18 @@ async function request(path: string, init?: RequestInit): Promise<unknown> {
     },
   });
   if (!res.ok) throw new Error(`Appwrite request failed (${res.status}). Check the project configuration and collection permissions.`);
-  return res.json();
+  try { return await res.json(); } catch { throw new Error('The backend returned an unreadable response. Pull to retry.'); }
 }
 
 async function listDocuments(collection: string): Promise<Doc[]> {
   const { databaseId } = appwriteConfig;
   const data = (await request(
     `/databases/${databaseId}/collections/${collection}/documents`,
-  )) as { documents?: Doc[] };
-  return data.documents ?? [];
+  )) as { documents?: unknown } | null;
+  return Array.isArray(data?.documents)
+    ? (data.documents as unknown[]).filter(
+      (d): d is Doc => typeof d === 'object' && d !== null && typeof (d as Doc).$id === 'string')
+    : [];
 }
 
 const mapProject = (d: Doc): Project => ({

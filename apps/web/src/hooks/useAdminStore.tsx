@@ -23,16 +23,47 @@ const STORAGE_KEY = 'taj-labs-ecosystem-v2';
  * VITE_APPWRITE_* values are configured.
  */
 function loadState(): AdminState {
+  const seed = seedAdminState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as AdminState;
-      if (Array.isArray(parsed.projects)) return { ...seedAdminState(), ...parsed };
+      if (Array.isArray(parsed.projects)) {
+        const merged: AdminState = { ...seed, ...parsed };
+        // Seed migration (seed v2, 2026-12-23): browsers that saved state
+        // before the full GitHub catalogue was seeded would otherwise never
+        // see the new projects. Add seed records that are missing by id —
+        // existing records (including admin edits) are never overwritten,
+        // except filling still-empty link fields on seeded projects.
+        const addMissing = <T extends { id: string }>(current: T[] | undefined, seeded: T[]): T[] => {
+          const have = new Set((current ?? []).map((x) => x.id));
+          return [...(current ?? []), ...seeded.filter((x) => !have.has(x.id))];
+        };
+        merged.projects = addMissing(merged.projects, seed.projects).map((project) => {
+          const seeded = seed.projects.find((x) => x.id === project.id);
+          if (!seeded) return project;
+          return {
+            ...project,
+            githubUrl: project.githubUrl || seeded.githubUrl,
+            websiteUrl: project.websiteUrl || seeded.websiteUrl,
+            thumbnailUrl:
+              !project.thumbnailUrl || project.thumbnailUrl === '/images/brand-ecosystem.jpg'
+                ? seeded.thumbnailUrl
+                : project.thumbnailUrl,
+          };
+        });
+        merged.categories = addMissing(merged.categories, seed.categories);
+        merged.technologies = addMissing(merged.technologies, seed.technologies);
+        merged.media = addMissing(merged.media, seed.media);
+        merged.screenshots = addMissing(merged.screenshots, seed.screenshots);
+        merged.announcements = addMissing(merged.announcements, seed.announcements);
+        return merged;
+      }
     }
   } catch {
     /* corrupted storage falls back to seed */
   }
-  return seedAdminState();
+  return seed;
 }
 
 interface StoreApi {

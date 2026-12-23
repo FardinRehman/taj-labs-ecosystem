@@ -3,20 +3,31 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppErrorBoundary, ErrorFallback } from '../components/ErrorFallback';
 import { AppProvider } from '../store/AppStore';
 import { ThemeProvider, useTheme } from '../theme/ThemeContext';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+
+/**
+ * Expo Router error boundary for the root layout: a render error anywhere
+ * below shows the branded recovery screen instead of closing the app.
+ * The Stack also gets unstable_screenErrorBoundary so a single screen
+ * error keeps the navigator mounted.
+ */
+export { ErrorFallback as ErrorBoundary };
 
 function ThemedStack() {
   const { scheme, colors } = useTheme();
   return (
     <>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{
-        headerShown: false, animation: 'fade',
-        contentStyle: { backgroundColor: colors.background },
-      }}>
+      <Stack
+        unstable_screenErrorBoundary={ErrorFallback}
+        screenOptions={{
+          headerShown: false, animation: 'fade',
+          contentStyle: { backgroundColor: colors.background },
+        }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="(tabs)" />
@@ -26,6 +37,7 @@ function ThemedStack() {
         <Stack.Screen name="announcements" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="feedback" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="+not-found" />
       </Stack>
     </>
   );
@@ -34,12 +46,14 @@ function ThemedStack() {
 export default function RootLayout() {
   useEffect(() => { SplashScreen.hideAsync().catch(() => undefined); }, []);
   return (
-    <SafeAreaProvider>
-      <AppProvider>
-        <ThemeProvider>
-          <ThemedStack />
-        </ThemeProvider>
-      </AppProvider>
-    </SafeAreaProvider>
+    <AppErrorBoundary>
+      <SafeAreaProvider>
+        <AppProvider>
+          <ThemeProvider>
+            <ThemedStack />
+          </ThemeProvider>
+        </AppProvider>
+      </SafeAreaProvider>
+    </AppErrorBoundary>
   );
 }

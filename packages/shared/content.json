@@ -1,1 +1,780 @@
-{"announcements":[{"body":"The Android app, public website and Admin Control Center now share one content model. Manage once, publish everywhere.","id":"welcome-ecosystem","publishedAt":"2026-12-23","status":"published","title":"TAJ LABS ecosystem is live in one place"}],"categories":[{"description":"Native-feeling Android applications built with React Native and Expo.","id":"android-apps","name":"Android Apps","status":"published"},{"description":"Desktop web dashboards and control centers.","id":"web-dashboards","name":"Web Dashboards","status":"published"},{"description":"Tools that help build, publish and manage software projects.","id":"developer-tools","name":"Developer Tools","status":"published"}],"feedback":[],"media":[],"projects":[{"categoryIds":["android-apps","web-dashboards","developer-tools"],"description":"A premium Android app, public website and Admin Control Center that together form one personal developer ecosystem: discover projects, explore releases and screenshots, download Android builds, save favorites and collections, and manage everything from a single control center.","download":{"androidApkPath":"/downloads/taj-labs.apk","androidPackage":"com.tajlabs.app","note":"Direct Android APK for testing. Android may ask permission to install from your browser or file manager."},"featured":true,"features":["Floating liquid-glass bottom navigation: Home, Explore, Downloads, Favorites, Profile","Project details with screenshot gallery, releases and announcements","Favorites and collections stored locally on the device — no login required","Admin Control Center to manage projects, releases, media, categories, technologies, announcements and feedback","Shared content model across mobile, web and admin, with an Appwrite layer ready to enable live sync"],"id":"taj-labs","name":"TAJ LABS","platforms":["Android","Web"],"slug":"taj-labs","status":"published","tagline":"Your Projects. One Ecosystem.","technologyIds":["react-native","expo","typescript","react","vite","appwrite"],"version":"1.0.0"}],"releases":[{"downloadPath":"/downloads/taj-labs.apk","id":"taj-labs-1-0-0","notes":"First full working APK of the TAJ LABS Android app, published alongside the public website and Admin Control Center. Test build signed for direct installation; not a Play Store release.","platform":"Android","projectId":"taj-labs","publishedAt":"2026-12-23","status":"published","title":"TAJ LABS 1.0.0 — first installable Android build","version":"1.0.0"}],"site":{"description":"TAJ LABS is Fardin Rehman's personal developer ecosystem for discovering, exploring, downloading and following his software projects — one Android app, one public website and one Admin Control Center sharing the same content model.","name":"TAJ LABS","owner":"Fardin Rehman","principle":"Manage once. Publish everywhere.","supportEmail":"fardinrehman63@gmail.com","tagline":"Your Projects. One Ecosystem."},"suggestions":[],"technologies":[{"id":"react-native","name":"React Native","status":"published"},{"id":"expo","name":"Expo","status":"published"},{"id":"typescript","name":"TypeScript","status":"published"},{"id":"react","name":"React","status":"published"},{"id":"vite","name":"Vite","status":"published"},{"id":"appwrite","name":"Appwrite","status":"published"}],"updatedAt":"2026-12-23","version":1}
+{
+  "announcements": [
+    {
+      "body": "The Android app, public website and Admin Control Center now share one content model. Manage once, publish everywhere.",
+      "id": "welcome-ecosystem",
+      "publishedAt": "2026-12-23",
+      "status": "published",
+      "title": "TAJ LABS ecosystem is live in one place"
+    },
+    {
+      "id": "github-projects-added",
+      "title": "All GitHub projects are now in TAJ LABS",
+      "body": "Every public GitHub project by Fardin Rehman is now published in the TAJ LABS catalogue on the website and in the Android app, each with its real GitHub repository link.",
+      "publishedAt": "2026-12-23",
+      "status": "published"
+    }
+  ],
+  "categories": [
+    {
+      "description": "Native-feeling Android applications built with React Native and Expo.",
+      "id": "android-apps",
+      "name": "Android Apps",
+      "status": "published"
+    },
+    {
+      "description": "Desktop web dashboards and control centers.",
+      "id": "web-dashboards",
+      "name": "Web Dashboards",
+      "status": "published"
+    },
+    {
+      "description": "Tools that help build, publish and manage software projects.",
+      "id": "developer-tools",
+      "name": "Developer Tools",
+      "status": "published"
+    },
+    {
+      "id": "web-applications",
+      "name": "Web Applications",
+      "description": "Websites and applications that run in the browser.",
+      "status": "published"
+    },
+    {
+      "id": "ai-ml",
+      "name": "AI & Machine Learning",
+      "description": "Projects using AI, machine learning or computer vision.",
+      "status": "published"
+    },
+    {
+      "id": "iot",
+      "name": "IoT & Hardware",
+      "description": "Projects connected to sensors and embedded hardware.",
+      "status": "published"
+    }
+  ],
+  "feedback": [],
+  "media": [
+    {
+      "id": "cover-facial-attendance-system",
+      "fileName": "project-facial-attendance-system.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-facial-attendance-system.jpg",
+      "projectId": "facial-attendance-system",
+      "caption": "Facial Attendance System — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-virtual-mouse",
+      "fileName": "project-virtual-mouse.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-virtual-mouse.jpg",
+      "projectId": "virtual-mouse",
+      "caption": "Virtual Mouse — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-voice-agent-2-0",
+      "fileName": "project-voice-agent-2-0.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-voice-agent-2-0.jpg",
+      "projectId": "voice-agent-2-0",
+      "caption": "Voice Agent 2.0 — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-lms",
+      "fileName": "project-lms.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-lms.jpg",
+      "projectId": "lms",
+      "caption": "LMS — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-xyz-bank",
+      "fileName": "project-xyz-bank.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-xyz-bank.jpg",
+      "projectId": "xyz-bank",
+      "caption": "XYZ Bank — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-fardinrehman-github-io",
+      "fileName": "project-fardinrehman-github-io.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-fardinrehman-github-io.jpg",
+      "projectId": "fardinrehman-github-io",
+      "caption": "FardinRehman.github.io — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-rebellion",
+      "fileName": "project-rebellion.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-rebellion.jpg",
+      "projectId": "rebellion",
+      "caption": "Rebellion — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-compressly",
+      "fileName": "project-compressly.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-compressly.jpg",
+      "projectId": "compressly",
+      "caption": "Compressly — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-linkedin-research-data-collection-tool",
+      "fileName": "project-linkedin-research-data-collection-tool.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-linkedin-research-data-collection-tool.jpg",
+      "projectId": "linkedin-research-data-collection-tool",
+      "caption": "LinkedIn Research Data Collection Tool — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-nutrimilk-guard",
+      "fileName": "project-nutrimilk-guard.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-nutrimilk-guard.jpg",
+      "projectId": "nutrimilk-guard",
+      "caption": "NutriMilk Guard — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-dr-decors",
+      "fileName": "project-dr-decors.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-dr-decors.jpg",
+      "projectId": "dr-decors",
+      "caption": "Dr. Decors — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-quiz-buzzer",
+      "fileName": "project-quiz-buzzer.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-quiz-buzzer.jpg",
+      "projectId": "quiz-buzzer",
+      "caption": "Quiz Buzzer — TAJ LABS project cover"
+    },
+    {
+      "id": "cover-email-spam-detector",
+      "fileName": "project-email-spam-detector.jpg",
+      "url": "https://taj-labs-ecosystem.vercel.app/images/project-email-spam-detector.jpg",
+      "projectId": "email-spam-detector",
+      "caption": "Email Spam Detector — TAJ LABS project cover"
+    }
+  ],
+  "projects": [
+    {
+      "categoryIds": [
+        "android-apps",
+        "web-dashboards",
+        "developer-tools"
+      ],
+      "description": "A premium Android app, public website and Admin Control Center that together form one personal developer ecosystem: discover projects, explore releases and screenshots, download Android builds, save favorites and collections, and manage everything from a single control center.",
+      "download": {
+        "androidApkPath": "/downloads/taj-labs.apk",
+        "androidPackage": "com.tajlabs.app",
+        "note": "Direct Android APK for testing. Android may ask permission to install from your browser or file manager."
+      },
+      "featured": true,
+      "features": [
+        "Floating liquid-glass bottom navigation: Home, Explore, Downloads, Favorites, Profile",
+        "Project details with screenshot gallery, releases and announcements",
+        "Favorites and collections stored locally on the device — no login required",
+        "Admin Control Center to manage projects, releases, media, categories, technologies, announcements and feedback",
+        "Shared content model across mobile, web and admin, with an Appwrite layer ready to enable live sync"
+      ],
+      "id": "taj-labs",
+      "name": "TAJ LABS",
+      "platforms": [
+        "Android",
+        "Web"
+      ],
+      "slug": "taj-labs",
+      "status": "published",
+      "tagline": "Your Projects. One Ecosystem.",
+      "technologyIds": [
+        "react-native",
+        "expo",
+        "typescript",
+        "react",
+        "vite",
+        "appwrite"
+      ],
+      "version": "1.0.1",
+      "githubUrl": "https://github.com/FardinRehman/taj-labs-ecosystem",
+      "websiteUrl": "https://taj-labs-ecosystem.vercel.app",
+      "thumbnailUrl": "/images/brand-ecosystem.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "TypeScript",
+      "updatedAt": "2026-12-23",
+      "github": {
+        "repo": "FardinRehman/taj-labs-ecosystem",
+        "alsoPublishedAs": "FardinRehman/Taj-Labs",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-12-23T04:07:54Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "facial-attendance-system",
+      "slug": "facial-attendance-system",
+      "name": "Facial Attendance System",
+      "tagline": "Facial-recognition attendance system in Python",
+      "description": "A Python facial attendance system with a web-template interface (app.py plus templates), published in Fardin's GitHub repository Facial-Attendance-system.",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "ai-ml"
+      ],
+      "technologyIds": [
+        "python"
+      ],
+      "platforms": [
+        "Web"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/Facial-Attendance-system",
+      "websiteUrl": "",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-facial-attendance-system.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "Python",
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "github": {
+        "repo": "FardinRehman/Facial-Attendance-system",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-12-17T07:19:12Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "virtual-mouse",
+      "slug": "virtual-mouse",
+      "name": "Virtual Mouse",
+      "tagline": "Virtual mouse project archived on GitHub",
+      "description": "Fardin's Virtual Mouse project, published on GitHub as Virtual_Mouse.zip. The repository has no README and GitHub reports no primary language for it.",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "ai-ml"
+      ],
+      "technologyIds": [],
+      "platforms": [
+        "Other"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/Virtual-Mouse",
+      "websiteUrl": "",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-virtual-mouse.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "",
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "github": {
+        "repo": "FardinRehman/Virtual-Mouse",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-12-17T07:15:36Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "voice-agent-2-0",
+      "slug": "voice-agent-2-0",
+      "name": "Voice Agent 2.0",
+      "tagline": "Updated version of voice agent",
+      "description": "Updated version of Fardin's voice agent. Its README describes an XYZ Bank AI voice banking customer support platform powered by the Google Gemini Live API, with a hands-free conversational assistant named Ananya.",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "ai-ml",
+        "web-applications"
+      ],
+      "technologyIds": [
+        "typescript"
+      ],
+      "platforms": [
+        "Web"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/voice-agent-2.0",
+      "websiteUrl": "",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-voice-agent-2-0.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "TypeScript",
+      "createdAt": "2026-10-25",
+      "updatedAt": "2026-10-25",
+      "github": {
+        "repo": "FardinRehman/voice-agent-2.0",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-10-25T09:48:48Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "lms",
+      "slug": "lms",
+      "name": "LMS",
+      "tagline": "AcademiaOne — unified role-based LMS prototype",
+      "description": "A prototype of Fardin's LMS project. The repository metadata names it AcademiaOne, a unified academic and learning management platform with shared role-based access, curriculum scheduling, AI-assisted attendance verification, assessments and gradebooks.",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "web-applications",
+        "web-dashboards"
+      ],
+      "technologyIds": [
+        "typescript",
+        "vite"
+      ],
+      "platforms": [
+        "Web"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/LMS",
+      "websiteUrl": "",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-lms.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "TypeScript",
+      "createdAt": "2026-10-13",
+      "updatedAt": "2026-10-13",
+      "github": {
+        "repo": "FardinRehman/LMS",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-10-13T14:04:43Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "xyz-bank",
+      "slug": "xyz-bank",
+      "name": "XYZ Bank",
+      "tagline": "AI voice banking support console",
+      "description": "A web-only operations dashboard and API for an AI assistant that answers inbound telephone calls, with staff authentication and role-based access, call records, knowledge articles, support tickets and audit events. The README notes it is a development starter using synthetic records, not a certified banking system.",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "web-dashboards",
+        "ai-ml"
+      ],
+      "technologyIds": [
+        "typescript",
+        "react",
+        "vite"
+      ],
+      "platforms": [
+        "Web"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/XYZ-Bank",
+      "websiteUrl": "",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-xyz-bank.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "TypeScript",
+      "createdAt": "2026-10-19",
+      "updatedAt": "2026-10-24",
+      "github": {
+        "repo": "FardinRehman/XYZ-Bank",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-10-24T16:56:37Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "fardinrehman-github-io",
+      "slug": "fardinrehman-github-io",
+      "name": "FardinRehman.github.io",
+      "tagline": "Personal engineering portfolio and showcase",
+      "description": "Personal Engineering Portfolio & Showcase — Full-Stack Developer & AI/ML Enthusiast. The source repository for Fardin Rehman's personal engineering portfolio website.",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "web-applications"
+      ],
+      "technologyIds": [
+        "css",
+        "html",
+        "javascript"
+      ],
+      "platforms": [
+        "Web"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/FardinRehman.github.io",
+      "websiteUrl": "https://fardinrehman.github.io",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-fardinrehman-github-io.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "CSS",
+      "createdAt": "2026-09-10",
+      "updatedAt": "2026-10-13",
+      "github": {
+        "repo": "FardinRehman/FardinRehman.github.io",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-10-13T17:26:21Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "rebellion",
+      "slug": "rebellion",
+      "name": "Rebellion",
+      "tagline": "Rebellion Sports Arena smart QR ordering",
+      "description": "A responsive, full-stack smart QR code ordering system and restaurant management platform for Rebellion Sports Arena, featuring a customer menu, cart, live tracking, chef panel and an admin management dashboard (per the repository metadata).",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "web-applications"
+      ],
+      "technologyIds": [
+        "typescript",
+        "vite"
+      ],
+      "platforms": [
+        "Web"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/Rebellion",
+      "websiteUrl": "https://rebellion-five.vercel.app",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-rebellion.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "TypeScript",
+      "createdAt": "2026-07-04",
+      "updatedAt": "2026-07-04",
+      "github": {
+        "repo": "FardinRehman/Rebellion",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-07-04T13:31:41Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "compressly",
+      "slug": "compressly",
+      "name": "Compressly",
+      "tagline": "On-device photo and image compressor for Android",
+      "description": "Compressly is an Android photo and image optimizer with a web front end; the repository includes the Android package (base.apk) alongside its HTML, CSS and JavaScript site, and describes itself as offline and private.",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "android-apps"
+      ],
+      "technologyIds": [
+        "html",
+        "css",
+        "javascript"
+      ],
+      "platforms": [
+        "Android",
+        "Web"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/Compressly",
+      "websiteUrl": "",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-compressly.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "HTML",
+      "createdAt": "2026-09-21",
+      "updatedAt": "2026-09-21",
+      "github": {
+        "repo": "FardinRehman/Compressly",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-09-21T06:13:18Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "linkedin-research-data-collection-tool",
+      "slug": "linkedin-research-data-collection-tool",
+      "name": "LinkedIn Research Data Collection Tool",
+      "tagline": "Targeted research and data collection with clean exports",
+      "description": "A modular web application for conducting targeted research, dynamically projecting custom fields, performing intelligent composite deduplication, tracking live collection progress via Server-Sent Events, and exporting clean data to CSV, Excel (XLSX) and JSON (per its README).",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "developer-tools",
+        "web-applications"
+      ],
+      "technologyIds": [
+        "javascript"
+      ],
+      "platforms": [
+        "Web"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/LinkedIn-Research-Data-Collection-Tool",
+      "websiteUrl": "",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-linkedin-research-data-collection-tool.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "JavaScript",
+      "createdAt": "2026-09-20",
+      "updatedAt": "2026-09-20",
+      "github": {
+        "repo": "FardinRehman/LinkedIn-Research-Data-Collection-Tool",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-09-20T15:59:09Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "nutrimilk-guard",
+      "slug": "nutrimilk-guard",
+      "name": "NutriMilk Guard",
+      "tagline": "IoT milk quality monitoring system",
+      "description": "Nutri Milk Guard is a Python and Flask web application for a VTU engineering project: it connects to a Firebase Realtime Database to stream, visualize, evaluate and log real-time milk quality parameters from an ESP32 microcontroller with temperature, pH and volume sensors.",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "iot",
+        "ai-ml"
+      ],
+      "technologyIds": [
+        "python",
+        "flask"
+      ],
+      "platforms": [
+        "Web"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/NutriMilk-Guard",
+      "websiteUrl": "",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-nutrimilk-guard.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "Python",
+      "createdAt": "2026-11-20",
+      "updatedAt": "2026-11-20",
+      "github": {
+        "repo": "FardinRehman/NutriMilk-Guard",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-11-20T19:17:38Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "dr-decors",
+      "slug": "dr-decors",
+      "name": "Dr. Decors",
+      "tagline": "Luxury home decor and interior styling",
+      "description": "Premium luxury home decors, wallpaper, lighting, and interior styling services (per the repository metadata), built as a TypeScript web application.",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "web-applications"
+      ],
+      "technologyIds": [
+        "typescript"
+      ],
+      "platforms": [
+        "Web"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/Dr-Decors",
+      "websiteUrl": "",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-dr-decors.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "TypeScript",
+      "createdAt": "2026-07-17",
+      "updatedAt": "2026-07-17",
+      "github": {
+        "repo": "FardinRehman/Dr-Decors",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-07-17T12:16:51Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "quiz-buzzer",
+      "slug": "quiz-buzzer",
+      "name": "Quiz Buzzer",
+      "tagline": "QuickBuzz — real-time fastest-finger-first platform",
+      "description": "QuickBuzz is a real-time Fastest Finger First buzzer platform for classroom quizzes, college tech fests and live trivia, with an atomic buzzer engine that accepts exactly one winner and locks out later clicks with latency measurements (per its README).",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "web-applications"
+      ],
+      "technologyIds": [
+        "typescript"
+      ],
+      "platforms": [
+        "Web"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/Quiz-Buzzer",
+      "websiteUrl": "",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-quiz-buzzer.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "TypeScript",
+      "createdAt": "2026-10-26",
+      "updatedAt": "2026-10-27",
+      "github": {
+        "repo": "FardinRehman/Quiz-Buzzer",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-10-27T12:16:16Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    },
+    {
+      "id": "email-spam-detector",
+      "slug": "email-spam-detector",
+      "name": "Email Spam Detector",
+      "tagline": "Python email spam detection project",
+      "description": "A Python email spam detection project with a dataset and separate scripts for preprocessing, model training, prediction and an app (Email_Spam_Detection in the repository).",
+      "status": "published",
+      "featured": false,
+      "categoryIds": [
+        "ai-ml"
+      ],
+      "technologyIds": [
+        "python"
+      ],
+      "platforms": [
+        "Other"
+      ],
+      "version": "",
+      "features": [],
+      "githubUrl": "https://github.com/FardinRehman/Email-Spam-detector",
+      "websiteUrl": "",
+      "thumbnailUrl": "https://taj-labs-ecosystem.vercel.app/images/project-email-spam-detector.jpg",
+      "logoUrl": "/images/logo.png",
+      "language": "Python",
+      "createdAt": "2026-12-17",
+      "updatedAt": "2026-12-17",
+      "github": {
+        "repo": "FardinRehman/Email-Spam-detector",
+        "stars": 0,
+        "forks": 0,
+        "pushedAt": "2026-12-17T07:13:12Z",
+        "archived": false,
+        "fork": false,
+        "countsAsOf": "2026-12-23"
+      }
+    }
+  ],
+  "releases": [
+    {
+      "id": "taj-labs-1-0-1",
+      "projectId": "taj-labs",
+      "version": "1.0.1",
+      "title": "TAJ LABS 1.0.1 — crash fixes and all GitHub projects",
+      "notes": "Fixes app closures on several screens with a recovery screen, adds all of Fardin's GitHub projects to the app and website, and polishes the admin login. Test build signed for direct installation; not a Play Store release.",
+      "platform": "Android",
+      "status": "published",
+      "publishedAt": "2026-12-23",
+      "downloadPath": "/downloads/taj-labs.apk"
+    },
+    {
+      "downloadPath": "/downloads/taj-labs.apk",
+      "id": "taj-labs-1-0-0",
+      "notes": "First full working APK of the TAJ LABS Android app, published alongside the public website and Admin Control Center. Test build signed for direct installation; not a Play Store release.",
+      "platform": "Android",
+      "projectId": "taj-labs",
+      "publishedAt": "2026-12-23",
+      "status": "published",
+      "title": "TAJ LABS 1.0.0 — first installable Android build",
+      "version": "1.0.0"
+    }
+  ],
+  "site": {
+    "description": "TAJ LABS is Fardin Rehman's personal developer ecosystem for discovering, exploring, downloading and following his software projects — one Android app, one public website and one Admin Control Center sharing the same content model.",
+    "name": "TAJ LABS",
+    "owner": "Fardin Rehman",
+    "principle": "Manage once. Publish everywhere.",
+    "supportEmail": "fardinrehman63@gmail.com",
+    "tagline": "Your Projects. One Ecosystem."
+  },
+  "suggestions": [],
+  "technologies": [
+    {
+      "id": "react-native",
+      "name": "React Native",
+      "status": "published"
+    },
+    {
+      "id": "expo",
+      "name": "Expo",
+      "status": "published"
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "status": "published"
+    },
+    {
+      "id": "react",
+      "name": "React",
+      "status": "published"
+    },
+    {
+      "id": "vite",
+      "name": "Vite",
+      "status": "published"
+    },
+    {
+      "id": "appwrite",
+      "name": "Appwrite",
+      "status": "published"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "status": "published"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "status": "published"
+    },
+    {
+      "id": "html",
+      "name": "HTML",
+      "status": "published"
+    },
+    {
+      "id": "css",
+      "name": "CSS",
+      "status": "published"
+    },
+    {
+      "id": "flask",
+      "name": "Flask",
+      "status": "published"
+    }
+  ],
+  "updatedAt": "2026-12-23",
+  "version": 3
+}

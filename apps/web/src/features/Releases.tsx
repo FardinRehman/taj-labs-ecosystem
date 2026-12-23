@@ -147,11 +147,11 @@ export function Releases({ createSignal }: { createSignal: number }) {
                     <td className="px-3 py-3">
                       <div className="flex justify-end gap-1">
                         <button aria-label="Edit release" onClick={() => setEditing(structuredClone(r))}
-                          className="rounded-lg p-2 text-taj-muted transition hover:bg-white hover:text-taj-ink">
+                          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-taj-muted transition hover:bg-white hover:text-taj-ink">
                           <Pencil size={16} />
                         </button>
                         <button aria-label="Delete release" onClick={() => setDeleting(r)}
-                          className="rounded-lg p-2 text-taj-muted transition hover:bg-red-50 hover:text-red-600">
+                          className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-taj-muted transition hover:bg-red-50 hover:text-red-600">
                           <Trash2 size={16} />
                         </button>
                       </div>
