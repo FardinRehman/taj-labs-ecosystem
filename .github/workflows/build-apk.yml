@@ -1,0 +1,84 @@
+name: Build TAJ LABS APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mobile/**'
+      - 'scripts/restore-mobile-assets.sh'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Set up Gradle 9.4.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.4.1'
+
+      - name: Restore binary assets (icons, splash, mipmaps)
+        run: bash scripts/restore-mobile-assets.sh
+
+      - name: Generate debug keystore (test signing)
+        run: |
+          keytool -genkeypair -v -keystore apps/mobile/android/app/debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+      - name: Install mobile dependencies
+        working-directory: apps/mobile
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck mobile app
+        working-directory: apps/mobile
+        run: npm run typecheck
+
+      - name: Build release APK (debug-signed test build)
+        working-directory: apps/mobile/android
+        run: gradle assembleRelease --console=plain
+
+      - name: Stage APK with checksum
+        run: |
+          mkdir -p dist-apk
+          cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk dist-apk/taj-labs.apk
+          cd dist-apk && sha256sum taj-labs.apk > taj-labs.apk.sha256 && ls -la && cat taj-labs.apk.sha256
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: taj-labs-apk
+          path: dist-apk/
+
+      - name: Publish APK to GitHub Release v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release upload v1.0.0 dist-apk/taj-labs.apk dist-apk/taj-labs.apk.sha256 --clobber
+          else
+            gh release create v1.0.0 dist-apk/taj-labs.apk dist-apk/taj-labs.apk.sha256 \
+              --title "TAJ LABS 1.0.0 — first installable Android build" \
+              --notes "Direct-install test APK of the TAJ LABS Android app (com.tajlabs.app, version 1.0.0), signed with a debug keystore for direct installation — not a Play Store release. Android may ask permission to install from your browser or file manager."
+          fi
