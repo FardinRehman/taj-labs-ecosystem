@@ -120,7 +120,7 @@ export function Projects({ createSignal }: { createSignal: number }) {
           <button
             key={s}
             onClick={() => setStatusFilter(s)}
-            className={`rounded-full px-3.5 py-1.5 text-sm font-medium capitalize transition ${
+            className={`inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium capitalize transition ${
               statusFilter === s ? 'taj-gradient text-white shadow' : 'bg-white/70 text-taj-muted hover:bg-white'
             }`}
           >

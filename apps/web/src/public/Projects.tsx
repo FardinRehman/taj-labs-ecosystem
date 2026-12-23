@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Download, ExternalLink, Github, Rocket, Search } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, ArrowRight, Check, Download, ExternalLink, Github, Rocket, Search, X } from 'lucide-react';
 import { Link, useDocumentTitle } from '../app/router';
 import { images } from '../assets/images';
 import { useAdminStore } from '../hooks/useAdminStore';
@@ -10,10 +10,25 @@ export function ProjectsPage() {
   useDocumentTitle('Projects — TAJ LABS');
   const { state } = useAdminStore();
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('all');
+  const [category, setCategory] = useState(
+    () => new URLSearchParams(window.location.search).get('category') ?? 'all',
+  );
 
   const published = state.projects.filter((p) => p.status === 'published');
   const visibleCategories = state.categories.filter((c) => c.visible);
+
+  // Keep ?category= shareable; unknown ids fall back to All once categories load.
+  useEffect(() => {
+    if (category !== 'all' && visibleCategories.length > 0 && !visibleCategories.some((c) => c.id === category)) {
+      setCategory('all');
+      return;
+    }
+    const url = new URL(window.location.href);
+    if (category === 'all') url.searchParams.delete('category');
+    else url.searchParams.set('category', category);
+    window.history.replaceState(null, '', url);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [category, visibleCategories.length]);
   const filtered = useMemo(
     () =>
       published.filter((p) => {
@@ -35,31 +50,60 @@ export function ProjectsPage() {
           body="Published projects only — the same catalogue the Android app shows. Drafts and archived work stay private in the Admin Control Center."
         />
 
-        <div className="glass-soft mx-auto mt-9 flex max-w-3xl flex-wrap items-center gap-2 rounded-[1.75rem] p-2 sm:rounded-full">
-          <div className="relative min-w-0 flex-1 basis-48">
-            <Search size={16} className="absolute top-1/2 left-3.5 -translate-y-1/2 text-taj-muted" />
+        <div className="mx-auto mt-9 max-w-2xl">
+          <div className="glass-soft relative rounded-full p-1.5">
+            <Search size={17} className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-taj-muted" />
             <input
-              className="field !rounded-full !border-0 !bg-white/80 pl-10"
+              className="field !min-h-11 !rounded-full !border-0 !bg-transparent pr-11 pl-11 shadow-none"
               placeholder="Search projects…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Search projects"
             />
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {[{ id: 'all', name: 'All' }, ...visibleCategories].map((c) => (
+            {query && (
               <button
-                key={c.id}
-                onClick={() => setCategory(c.id)}
-                className={`inline-flex min-h-10 items-center rounded-full px-3.5 py-1.5 text-sm font-medium transition ${
-                  category === c.id
-                    ? 'taj-gradient text-white shadow'
-                    : 'bg-white/70 text-taj-muted hover:bg-white hover:text-taj-ink'
-                }`}
+                onClick={() => setQuery('')}
+                aria-label="Clear search"
+                className="absolute top-1/2 right-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-taj-muted transition hover:bg-white/70 hover:text-taj-ink"
               >
-                {c.name}
+                <X size={16} />
               </button>
-            ))}
+            )}
+          </div>
+
+          <div
+            className="no-scrollbar -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0"
+            role="group"
+            aria-label="Filter by category"
+          >
+            {[{ id: 'all', name: 'All' }, ...visibleCategories].map((c) => {
+              const count =
+                c.id === 'all'
+                  ? published.length
+                  : published.filter((p) => (p.categoryIds?.length ? p.categoryIds : [p.categoryId]).includes(c.id)).length;
+              const active = category === c.id;
+              return (
+                <button
+                  key={c.id}
+                  onClick={() => setCategory(c.id)}
+                  aria-pressed={active}
+                  className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap transition ${
+                    active
+                      ? 'taj-gradient text-white shadow-[0_8px_20px_rgba(11,94,215,0.35)]'
+                      : 'glass-soft text-taj-muted hover:text-taj-ink'
+                  }`}
+                >
+                  {c.name}
+                  <span
+                    className={`rounded-full px-1.5 py-px text-[11px] font-semibold ${
+                      active ? 'bg-white/25 text-white' : 'bg-taj-lavender text-taj-violet'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 

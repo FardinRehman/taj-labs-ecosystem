@@ -367,3 +367,12 @@ textarea {
   border-color: rgba(140, 190, 255, 0.16);
 }
 :root[data-theme='dark'] .border-white\/70 { border-color: rgba(140, 190, 255, 0.2); }
+
+/* Horizontally scrollable chip rows without a visible scrollbar. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
